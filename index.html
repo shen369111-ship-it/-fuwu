@@ -1,0 +1,3555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>臻叙 Zhenxu · 深度影像、策展叙事与审美商业圈层</title>
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 引入衬线与无衬线中文字体（Noto Serif SC + Noto Sans SC） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FAF8F5',
+            ivoryPure: '#FFFFFF',
+            warmSurface: '#F4EFE8',
+            warmHover: '#ECE5DA',
+            ink: '#1C1B1A',
+            slateMuted: '#6E6A63',
+            slateLight: '#969086',
+            gold: '#B89658',
+            goldLight: '#C8A96E',
+            goldSoft: '#FBF8F1',
+            goldBorder: '#E6DEC8',
+            hairline: '#E8E2D7',
+            emeraldFine: '#1E6B52',
+            crimsonFine: '#9E3B33'
+          },
+          fontFamily: {
+            serif: ['"Noto Serif SC"', 'Georgia', 'serif'],
+            sans: ['"Noto Sans SC"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          },
+          boxShadow: {
+            editorial: '0 8px 30px rgba(28, 27, 26, 0.04)',
+            drawer: '0 20px 60px rgba(28, 27, 26, 0.12)'
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* 基础编辑美学与自定义滚动条 */
+    html {
+      scroll-behavior: smooth;
+      background-color: #FAF8F5;
+      color: #1C1B1A;
+      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: #FAF8F5;
+      color: #1C1B1A;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .font-editorial {
+      font-family: 'Noto Serif SC', Georgia, serif;
+    }
+
+    /* 细微香槟金分割线与克制边框 */
+    .gold-rule {
+      background: linear-gradient(90deg, rgba(184, 150, 88, 0.08), rgba(184, 150, 88, 0.45), rgba(184, 150, 88, 0.08));
+      height: 1px;
+    }
+
+    /* 隐藏横向分类栏滚动条但保留滑动能力 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* 轻盈的骨架屏脉冲动画 */
+    @keyframes gentlePulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.9; }
+    }
+    .skeleton-pulse {
+      animation: gentlePulse 1.6s ease-in-out infinite;
+    }
+
+    /* 模态框淡入动效 */
+    @keyframes panelReveal {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.99);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .panel-reveal {
+      animation: panelReveal 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* 模拟高清视频画面渐变氛围层 */
+    .cinema-backdrop {
+      background: radial-gradient(circle at 25% 20%, rgba(200, 169, 110, 0.28), transparent 55%),
+                  radial-gradient(circle at 80% 75%, rgba(120, 96, 56, 0.22), transparent 60%),
+                  linear-gradient(145deg, #171615 0%, #26231F 55%, #131211 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-gold/20 selection:text-ink">
+
+  <!-- 顶部导航栏：克制、通透、编辑感 -->
+  <header class="sticky top-0 z-40 bg-ivory/95 backdrop-blur-md border-b border-hairline">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-18 flex items-center justify-between gap-3">
+      <!-- 品牌标识 -->
+      <div class="flex items-center gap-6">
+        <button type="button" onclick="navigateToHome()" class="flex items-baseline gap-2.5 text-left group focus:outline-none">
+          <span class="font-editorial text-2xl sm:text-[26px] font-semibold tracking-wider text-ink group-hover:text-gold transition-colors">
+            臻叙
+          </span>
+          <span class="hidden sm:inline-block text-[11px] uppercase tracking-[0.22em] text-gold font-medium border-l border-goldBorder pl-2.5">
+            ZHENXU · CURATED
+          </span>
+        </button>
+
+        <!-- 桌面端主导航 -->
+        <nav class="hidden md:flex items-center gap-6 text-sm text-slateMuted">
+          <button type="button" onclick="scrollToFeed('all')" class="hover:text-ink transition-colors py-1">臻选内容</button>
+          <button type="button" onclick="scrollToFeed('video')" class="hover:text-ink transition-colors py-1">深度影像</button>
+          <button type="button" onclick="scrollToFeed('article')" class="hover:text-ink transition-colors py-1">图文策展</button>
+          <button type="button" onclick="scrollToFeed('goods')" class="hover:text-ink transition-colors py-1">臻选好物</button>
+          <button type="button" onclick="openMembershipModal()" class="text-gold hover:text-ink font-medium transition-colors py-1 flex items-center gap-1">
+            <span>臻享会员</span>
+          </button>
+          <button type="button" onclick="openInquiryModal()" class="hover:text-ink transition-colors py-1">企业定制</button>
+        </nav>
+      </div>
+
+      <!-- 右侧快捷操作与账户状态 -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- 架构与商用说明快捷按钮 -->
+        <button
+          type="button"
+          onclick="openArchitectureModal()"
+          class="hidden lg:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs text-slateMuted hover:text-ink bg-warmSurface hover:bg-warmHover border border-hairline transition-all"
+          title="查看数据模型、跨端同步与商用落地说明"
+        >
+          <svg class="w-3.5 h-3.5 text-gold" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          <span>商用架构</span>
+        </button>
+
+        <!-- 发布作品按钮 -->
+        <button
+          type="button"
+          onclick="openPublishModal()"
+          class="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium bg-warmSurface hover:bg-warmHover text-ink border border-goldBorder transition-all"
+        >
+          <svg class="w-4 h-4 text-gold" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span>发布</span>
+        </button>
+
+        <!-- 用户状态区域（由 JS 动态渲染） -->
+        <div id="headerAuthArea" class="flex items-center gap-2"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主体内容容器 -->
+  <main class="flex-1">
+    <!-- 首屏 Hero：传达核心价值主张与明确行动号召 -->
+    <section class="relative border-b border-hairline bg-ivory overflow-hidden">
+      <!-- 微妙的香槟金装饰光晕 -->
+      <div class="pointer-events-none absolute -top-24 right-0 w-[460px] h-[460px] rounded-full bg-goldLight/10 blur-3xl"></div>
+      <div class="pointer-events-none absolute bottom-0 left-1/4 w-[320px] h-[320px] rounded-full bg-warmSurface blur-2xl"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 lg:py-20">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          <!-- 左侧文案与行动号召 -->
+          <div class="lg:col-span-7 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-goldSoft border border-goldBorder text-xs text-gold tracking-wider font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-gold"></span>
+              <span>面向 25–40 岁审美主理人、独立影像创作者与商业决策者</span>
+            </div>
+
+            <h1 class="font-editorial text-3xl sm:text-4xl lg:text-[46px] font-semibold text-ink leading-[1.24] tracking-tight">
+              以深度影像与策展叙事，<br class="hidden sm:inline" />
+              连接高价值创作者与<span class="text-gold">商业审美圈层</span>
+            </h1>
+
+            <p class="text-sm sm:text-base text-slateMuted leading-relaxed max-w-2xl">
+              告别碎片喧嚣与算法浅层刺激。臻叙聚焦建筑空间、独立纪录片、商业战略与器物美学，构建从<strong class="font-medium text-ink">深度内容沉淀、会员专属权益、创作者分成打赏</strong>到<strong class="font-medium text-ink">限量臻选器物与品牌定制</strong>的完整价值闭环。
+            </p>
+
+            <!-- 主次行动号召 CTA -->
+            <div class="flex flex-wrap items-center gap-3 sm:gap-4 pt-1">
+              <button
+                type="button"
+                onclick="scrollToFeed('all')"
+                class="px-6 py-3 rounded-full bg-ink hover:bg-ink/90 text-ivoryPure text-sm font-medium transition-all inline-flex items-center gap-2"
+              >
+                <span>探索臻选内容</span>
+                <svg class="w-4 h-4 text-goldLight" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                onclick="openMembershipModal()"
+                class="px-6 py-3 rounded-full bg-goldSoft hover:bg-gold/15 text-ink border border-goldBorder text-sm font-medium transition-all inline-flex items-center gap-2"
+              >
+                <span class="w-2 h-2 rounded-full bg-gold"></span>
+                <span>升级臻叙臻享会员</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="openInquiryModal()"
+                class="px-4 py-3 rounded-full text-slateMuted hover:text-ink text-sm transition-colors underline decoration-goldBorder underline-offset-4"
+              >
+                品牌定制与企业询盘
+              </button>
+            </div>
+
+            <!-- 信任与商业指标条 -->
+            <div class="pt-4 border-t border-hairline grid grid-cols-3 gap-4 max-w-xl">
+              <div>
+                <div class="font-editorial text-xl sm:text-2xl font-semibold text-ink">4K · 60fps</div>
+                <div class="text-xs text-slateMuted mt-0.5">母带级深度纪录与访谈</div>
+              </div>
+              <div>
+                <div class="font-editorial text-xl sm:text-2xl font-semibold text-gold">85%</div>
+                <div class="text-xs text-slateMuted mt-0.5">创作者内容与打赏高分成</div>
+              </div>
+              <div>
+                <div class="font-editorial text-xl sm:text-2xl font-semibold text-ink">多端同步</div>
+                <div class="text-xs text-slateMuted mt-0.5">权益、资产与阅读足迹留存</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧策展焦点卡片（可点击直达精选深度纪录片） -->
+          <div class="lg:col-span-5">
+            <div
+              onclick="openItemDetail('item-doc-kyoto')"
+              class="group cursor-pointer rounded-2xl bg-ivoryPure border border-goldBorder p-4 sm:p-5 shadow-editorial hover:border-gold transition-all"
+            >
+              <div class="relative rounded-xl overflow-hidden cinema-backdrop aspect-[16/10] flex flex-col justify-between p-5 text-ivoryPure">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="px-2.5 py-1 rounded-full bg-black/45 backdrop-blur-sm border border-goldLight/40 text-goldLight">
+                    本周策展头版 · 深度影像
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full bg-black/45 text-ivoryPure/85">
+                    38:20 · 4K HDR
+                  </span>
+                </div>
+
+                <div>
+                  <p class="text-xs tracking-[0.18em] uppercase text-goldLight/90 mb-1.5">
+                    ARCHITECTURE &amp; COMMERCIAL STRATEGY
+                  </p>
+                  <h2 class="font-editorial text-xl sm:text-2xl font-semibold leading-snug group-hover:text-goldLight transition-colors">
+                    寂静与定价权：当代木构空间如何重塑高净值体验
+                  </h2>
+                </div>
+              </div>
+
+              <div class="pt-4 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3 min-w-0">
+                  <img
+                    src="https://placehold.co/80x80/2A2621/E6DEC8?text=林"
+                    onerror="this.src='https://placehold.co/80x80/2A2621/E6DEC8?text=Z'"
+                    alt="林墨轩"
+                    class="w-10 h-10 rounded-full object-cover border border-goldBorder shrink-0"
+                  />
+                  <div class="min-w-0">
+                    <div class="text-sm font-medium text-ink truncate">林墨轩 · 独立纪录片导演</div>
+                    <div class="text-xs text-slateMuted truncate">含完整商业案例拆解与空间声景纪实</div>
+                  </div>
+                </div>
+                <span class="shrink-0 inline-flex items-center gap-1 text-xs font-medium text-gold group-hover:translate-x-0.5 transition-transform">
+                  <span>立即进入</span>
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                  </svg>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 筛选、检索与排序控制区 -->
+    <section id="feedSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-hairline">
+        <!-- 形态筛选 Tabs -->
+        <div id="formatTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+          <!-- 动态生成 -->
+        </div>
+
+        <!-- 搜索框与排序 -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          <div class="relative flex-1 sm:w-64">
+            <svg class="w-4 h-4 text-slateLight absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+            </svg>
+            <input
+              id="searchInput"
+              type="text"
+              oninput="handleSearchChange(this.value)"
+              placeholder="搜索片名、策展、器物或创作者..."
+              class="w-full pl-9 pr-8 py-2 rounded-full bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink placeholder:text-slateLight transition-colors"
+            />
+            <button
+              id="clearSearchBtn"
+              type="button"
+              onclick="clearSearch()"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slateLight hover:text-ink p-1"
+              title="清除搜索"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <select
+            id="sortSelect"
+            onchange="handleSortChange(this.value)"
+            class="px-3.5 py-2 rounded-full bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink cursor-pointer"
+          >
+            <option value="featured">策展推荐优先</option>
+            <option value="newest">最新发布时间</option>
+            <option value="popular">热度与互动最高</option>
+            <option value="priceAsc">价格由低到高</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- 主题分类条 -->
+      <div id="categoryPills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-4">
+        <!-- 动态生成 -->
+      </div>
+    </section>
+
+    <!-- 内容与臻选好物网格区 -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+      <div id="feedResultBar" class="flex items-center justify-between text-xs text-slateMuted mb-5">
+        <span id="resultCountText">正在载入策展内容...</span>
+        <span id="activeFilterSummary" class="hidden sm:inline"></span>
+      </div>
+
+      <div id="feedGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
+        <!-- 动态渲染卡片、骨架屏或空状态 -->
+      </div>
+    </section>
+
+    <!-- 商业变现与尊享权益双栏导览区 -->
+    <section class="bg-warmSurface border-t border-b border-hairline py-14 sm:py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-2xl mb-10">
+          <span class="text-xs uppercase tracking-[0.2em] text-gold font-medium">VALUE &amp; COMMERCIAL LOOP</span>
+          <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-ink mt-2">
+            克制而清晰的商业共生机制
+          </h2>
+          <p class="text-sm text-slateMuted mt-2 leading-relaxed">
+            我们拒绝低质信息流广告，以会员尊享、单篇/单集解锁、创作者高分成打赏、限量器物与品牌定制影像构建可持续的审美商业生态。
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- 卡片 1：臻享会员 -->
+          <div class="rounded-2xl bg-ivoryPure border border-goldBorder p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-medium text-gold tracking-wider uppercase">MEMBERSHIP</div>
+              <h3 class="font-editorial text-xl font-semibold text-ink mt-1.5">臻叙臻享会员</h3>
+              <p class="text-sm text-slateMuted mt-2 leading-relaxed">
+                畅享全部 4K 深度纪录片与付费长文研报，附赠年度线下策展沙龙优先席位与专属徽章。
+              </p>
+            </div>
+            <div class="pt-6 mt-6 border-t border-hairline flex items-center justify-between">
+              <span class="text-sm font-medium text-ink">¥68 / 月起</span>
+              <button
+                type="button"
+                onclick="openMembershipModal()"
+                class="px-4 py-2 rounded-full bg-goldSoft hover:bg-gold/15 text-ink border border-goldBorder text-xs font-medium transition-colors"
+              >
+                查看会员方案
+              </button>
+            </div>
+          </div>
+
+          <!-- 卡片 2：创作者分成与打赏 -->
+          <div class="rounded-2xl bg-ivoryPure border border-hairline p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-medium text-slateMuted tracking-wider uppercase">CREATOR ECONOMY</div>
+              <h3 class="font-editorial text-xl font-semibold text-ink mt-1.5">透明分成与深度打赏</h3>
+              <p class="text-sm text-slateMuted mt-2 leading-relaxed">
+                付费内容与打赏采用清晰结算规则（创作者最高得 85%，平台技术与托管服务费 15%，税费依法代扣代缴），实时入账可查。
+              </p>
+            </div>
+            <div class="pt-6 mt-6 border-t border-hairline flex items-center justify-between">
+              <span class="text-xs text-slateMuted">支持钱包 / 扫码 / 对公</span>
+              <button
+                type="button"
+                onclick="openPublishModal()"
+                class="px-4 py-2 rounded-full bg-warmSurface hover:bg-warmHover text-ink text-xs font-medium transition-colors"
+              >
+                发布我的作品
+              </button>
+            </div>
+          </div>
+
+          <!-- 卡片 3：企业定制与品牌共创 -->
+          <div class="rounded-2xl bg-ivoryPure border border-hairline p-6 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-medium text-slateMuted tracking-wider uppercase">ENTERPRISE &amp; BESPOKE</div>
+              <h3 class="font-editorial text-xl font-semibold text-ink mt-1.5">品牌纪录片与空间策展</h3>
+              <p class="text-sm text-slateMuted mt-2 leading-relaxed">
+                为奢华品牌、建筑事务所与高净值机构提供定制影像拍摄、联合策展专刊与专属商业圈层活动。
+              </p>
+            </div>
+            <div class="pt-6 mt-6 border-t border-hairline flex items-center justify-between">
+              <span class="text-xs text-slateMuted">1 对 1 制片顾问响应</span>
+              <button
+                type="button"
+                onclick="openInquiryModal()"
+                class="px-4 py-2 rounded-full bg-ink hover:bg-ink/90 text-ivoryPure text-xs font-medium transition-colors"
+              >
+                提交企业询盘
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 页脚：合规、信任背书、联系方式与版权声明 -->
+  <footer class="bg-ivory border-t border-hairline pt-12 pb-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-hairline">
+        <div class="md:col-span-5 space-y-3">
+          <div class="flex items-baseline gap-2">
+            <span class="font-editorial text-2xl font-semibold text-ink">臻叙</span>
+            <span class="text-xs tracking-[0.2em] text-gold uppercase">ZHENXU CULTURE &amp; MEDIA</span>
+          </div>
+          <p class="text-xs text-slateMuted leading-relaxed max-w-sm">
+            臻叙致力于打造兼具电影级审美质感与商业洞察深度的内容社区。所有交易均提供清晰凭证与合规保障，支持多设备账户状态同步。
+          </p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <span class="px-2.5 py-1 rounded bg-warmSurface text-[11px] text-slateMuted border border-hairline">HTTPS 加密会话</span>
+            <span class="px-2.5 py-1 rounded bg-warmSurface text-[11px] text-slateMuted border border-hairline">电子发票 / 对公支持</span>
+            <span class="px-2.5 py-1 rounded bg-warmSurface text-[11px] text-slateMuted border border-hairline">7 日未解锁权益无忧退款</span>
+          </div>
+        </div>
+
+        <div class="md:col-span-4 space-y-2.5">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-ink">合规与信任保障</h4>
+          <ul class="space-y-2 text-xs text-slateMuted">
+            <li><button type="button" onclick="openLegalModal('agreement')" class="hover:text-ink transition-colors">《臻叙平台用户服务协议》</button></li>
+            <li><button type="button" onclick="openLegalModal('privacy')" class="hover:text-ink transition-colors">《臻叙个人信息与隐私保护政策》</button></li>
+            <li><button type="button" onclick="openLegalModal('refund')" class="hover:text-ink transition-colors">《付费内容、会员与好物退款/争议处理说明》</button></li>
+            <li><button type="button" onclick="openLegalModal('copyright')" class="hover:text-ink transition-colors">《原创影像、图文与器物版权声明》</button></li>
+          </ul>
+        </div>
+
+        <div class="md:col-span-3 space-y-2.5">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-ink">客服与商务渠道</h4>
+          <ul class="space-y-2 text-xs text-slateMuted">
+            <li>客服邮箱：concierge@zhenxu.studio</li>
+            <li>商务合作：brand@zhenxu.studio</li>
+            <li>服务时段：工作日 09:30–20:30（北京时间）</li>
+            <li class="pt-1">
+              <button type="button" onclick="openArchitectureModal()" class="text-gold hover:text-ink font-medium underline underline-offset-4">
+                查看架构与商用落地清单 →
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slateLight">
+        <div>© 2026 臻叙文化影像科技有限公司（Zhenxu Media）版权所有 · 沪 ICP 备 20260888 号-1</div>
+        <div>内容创作与商业交易演示环境 · 本地与云端快照持久化已启用</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- 模态框 / 抽屉容器区域（统一管理，支持 ESC 与遮罩点击关闭） -->
+  <!-- ===================================================================== -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden bg-ink/55 backdrop-blur-xs overflow-y-auto p-3 sm:p-6">
+    <div class="min-h-full flex items-center justify-center">
+      <div id="modalDialog" onclick="event.stopPropagation()" class="panel-reveal w-full max-w-4xl rounded-2xl bg-ivory border border-goldBorder shadow-drawer overflow-hidden text-ink">
+        <!-- 动态注入模态框内容 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 轻提示 Toast 容器 -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2.5 max-w-sm pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 核心应用脚本：数据模型、跨端状态持久化、交易闭环、内容交互与合规模块 -->
+  <!-- ===================================================================== -->
+  <script>
+    /**
+     * -----------------------------------------------------------------------
+     * 1. 商业配置与常量定义（规则清晰可配置，便于未来接入后端配置中心）
+     * -----------------------------------------------------------------------
+     */
+    const COMMERCIAL_CONFIG = {
+      platformName: '臻叙 Zhenxu',
+      // 创作者分成与费率配置（商业克制展示：在结算明细与创作者中心清晰呈现）
+      revenueSplit: {
+        creatorShare: 0.85,      // 创作者净分成 85%
+        platformFeeRate: 0.10,   // 平台技术与算力服务费 10%
+        taxReserveRate: 0.05     // 税费与合规代扣预留 5%（演示规则）
+      },
+      // 媒体上传边界限制
+      uploadLimits: {
+        videoMaxMB: 200,
+        videoExtensions: ['mp4', 'mov', 'webm'],
+        imageMaxMB: 5,
+        imageExtensions: ['jpg', 'jpeg', 'png', 'webp']
+      },
+      // 会员套餐配置
+      membershipPlans: [
+        {
+          id: 'plan-monthly',
+          name: '臻享月度会员',
+          price: 68,
+          durationDays: 30,
+          badge: '灵活体验',
+          desc: '30 天解锁全站 4K 深度视频与付费策展长文，享创作者打赏专属尊享标识。',
+          perks: ['解锁全部会员专享视频与长文', '4K 码率与章节商业笔记', '支持钱包 / 扫码 / 电子发票']
+        },
+        {
+          id: 'plan-yearly',
+          name: '臻享年度尊享',
+          price: 598,
+          originalPrice: 816,
+          durationDays: 365,
+          badge: '高性价比 · 省 ¥218',
+          desc: '全年尊享全站内容与限量好物会员价，赠送 1 次品牌/创作一对一策展诊断。',
+          perks: ['全年畅读畅看全站付费内容', '臻选器物与联名册会员专享折扣', '优先预约线下城市策展沙龙']
+        },
+        {
+          id: 'plan-lifetime',
+          name: '黑金创始席位',
+          price: 2980,
+          durationDays: 36500,
+          badge: '限量席位 · 永久权益',
+          desc: '永久锁定全站深度影像与研报权益，附赠年度实体精装策展年鉴与创作者共创通道。',
+          perks: ['永久解锁全站内容与后续新增专题', '每年获赠实体《臻叙年度策展年鉴》', '直连制片团队与企业定制顾问']
+        }
+      ],
+      // 支付方式配置
+      paymentMethods: [
+        { id: 'wallet', label: '臻叙钱包余额', hint: '秒级扣款，支持余额与权益即时生效', icon: 'wallet' },
+        { id: 'wechat', label: '微信扫码支付', hint: '推荐使用微信扫一扫完成安全加密支付', icon: 'qr' },
+        { id: 'alipay', label: '支付宝在线支付', hint: '支持花呗/余额/快捷银行卡，可开具电子发票', icon: 'card' },
+        { id: 'corporate', label: '企业对公 / 发票申请', hint: '适用于机构采购、品牌定制与团队会员开通', icon: 'building' }
+      ],
+      // 存储键名
+      storageKeys: {
+        appState: 'ZHENXU_COMMERCIAL_STATE_V1',
+        cloudSnapshotPrefix: 'ZHENXU_CLOUD_SNAPSHOT_'
+      }
+    };
+
+    /**
+     * -----------------------------------------------------------------------
+     * 2. 预设真实感账号与初始策展内容/商品数据
+     * -----------------------------------------------------------------------
+     */
+    const DEMO_ACCOUNTS = {
+      'user-lin': {
+        id: 'user-lin',
+        name: '林墨轩',
+        handle: '@linmoxuan',
+        email: 'lin.moxuan@zhenxu.studio',
+        role: 'creator', // 'creator' | 'member' | 'standard'
+        roleLabel: '独立纪录片导演 · 签约创作者',
+        avatar: 'https://placehold.co/120x120/2A2621/E6DEC8?text=林',
+        bio: '专注于当代建筑空间、东方手工艺与商业美学变迁的纪录片导演。作品曾入围多个独立影像与设计策展单元。',
+        city: '上海 · 静安',
+        membership: {
+          tier: 'yearly',
+          tierName: '臻享年度尊享',
+          expiresAt: '2027-06-30',
+          isActive: true
+        },
+        walletBalance: 1680.00,
+        creatorEarnings: 4290.00,
+        savedIds: ['item-doc-kyoto', 'item-goods-celadon'],
+        likedIds: ['item-doc-kyoto', 'item-art-luxury-shift'],
+        followedCreators: ['user-lin', 'user-su', 'user-chen'],
+        historyIds: ['item-doc-kyoto', 'item-art-luxury-shift'],
+        unlockedItemIds: ['item-art-luxury-shift'],
+        updatedAt: '2026-12-02T14:20:00.000Z'
+      },
+      'user-su': {
+        id: 'user-su',
+        name: '苏晚晴',
+        handle: '@suwanqing',
+        email: 'su.wanqing@atelier-su.cn',
+        role: 'member',
+        roleLabel: '生活方式品牌主理人 · 臻享会员',
+        avatar: 'https://placehold.co/120x120/C8A96E/1C1B1A?text=苏',
+        bio: '独立香氛与器物品牌主理人，关注高净值客群的感官叙事、零售空间体验与长期品牌资产构建。',
+        city: '北京 · 朝阳',
+        membership: {
+          tier: 'monthly',
+          tierName: '臻享月度会员',
+          expiresAt: '2027-01-15',
+          isActive: true
+        },
+        walletBalance: 920.00,
+        creatorEarnings: 0,
+        savedIds: ['item-art-luxury-shift', 'item-goods-celadon'],
+        likedIds: ['item-goods-celadon'],
+        followedCreators: ['user-lin'],
+        historyIds: ['item-goods-celadon'],
+        unlockedItemIds: [],
+        updatedAt: '2026-12-02T16:05:00.000Z'
+      },
+      'user-chen': {
+        id: 'user-chen',
+        name: '陈屿白',
+        handle: '@chenyubai',
+        email: 'chen.yubai@archspace.hk',
+        role: 'creator',
+        roleLabel: '空间策展人与商业观察者',
+        avatar: 'https://placehold.co/120x120/3B352E/FAF8F5?text=陈',
+        bio: '长期观察文化地标、概念零售与城市更新的商业逻辑，著有《空间即媒介》。',
+        city: '深圳 · 南山',
+        membership: {
+          tier: 'none',
+          tierName: '普通访客账户',
+          expiresAt: null,
+          isActive: false
+        },
+        walletBalance: 320.00,
+        creatorEarnings: 1580.00,
+        savedIds: ['item-doc-kyoto'],
+        likedIds: ['item-doc-kyoto'],
+        followedCreators: ['user-lin'],
+        historyIds: [],
+        unlockedItemIds: [],
+        updatedAt: '2026-12-01T10:15:00.000Z'
+      }
+    };
+
+    const INITIAL_ITEMS = [
+      {
+        id: 'item-doc-kyoto',
+        type: 'video', // 'video' | 'article' | 'goods'
+        category: '建筑空间',
+        title: '寂静与定价权：当代木构空间如何重塑高净值体验',
+        subtitle: '深入探访四座融合传统榫卯与现代声学设计的私人会所与概念空间，拆解空间克制感背后的商业溢价逻辑。',
+        authorId: 'user-lin',
+        authorName: '林墨轩',
+        authorTitle: '独立纪录片导演',
+        authorAvatar: 'https://placehold.co/80x80/2A2621/E6DEC8?text=林',
+        duration: '38:20',
+        quality: '4K HDR · 立体声',
+        accessType: 'member', // 'free' | 'member' | 'paid'
+        price: 38,
+        likes: 284,
+        views: 6420,
+        createdAt: '2026-11-28',
+        coverGradient: 'from-[#2A251F] via-[#3D3428] to-[#191714]',
+        coverTag: '4K 纪录片',
+        chapters: [
+          { time: '00:00', title: '序章：当视觉过载成为常态，静谧成为稀缺货币' },
+          { time: '11:40', title: '案例一：檜木回廊与自然光线的节奏控制' },
+          { time: '24:15', title: '商业拆解：低密度接待如何提升客单价与留存' },
+          { time: '33:50', title: '尾声：空间主理人的长期主义问答' }
+        ],
+        summary: '本片历时七个月拍摄，记录了空间设计师在材料选型、动线留白与私密会谈场景中的关键决策。对于品牌主理人、商业地产与生活方式从业者而言，空间不仅是陈列场，更是品牌价值观的可感知宣言。',
+        comments: [
+          {
+            id: 'c-1',
+            author: '苏晚晴',
+            role: '品牌主理人',
+            time: '2 小时前',
+            text: '第 24 分钟关于“动线留白与停留时长”的观察非常有启发，我们在新店规划中也在刻意减少货架密度。'
+          },
+          {
+            id: 'c-2',
+            author: '顾明远',
+            role: '商业顾问',
+            time: '昨天',
+            text: '镜头语言非常克制，没有浮夸的运镜，却把材质的温度和商业逻辑讲透了。'
+          }
+        ]
+      },
+      {
+        id: 'item-art-luxury-shift',
+        type: 'article',
+        category: '商业洞察',
+        title: '从“符号炫耀”到“文化主权”：25–40 岁新中产审美消费的底层迁徙',
+        subtitle: '基于 120 份高净值审美人群深度访谈与品牌案例复盘，解析小众叙事、器物溯源与圈层认同如何替代传统 Logo 崇拜。',
+        authorId: 'user-chen',
+        authorName: '陈屿白',
+        authorTitle: '空间策展人与商业观察者',
+        authorAvatar: 'https://placehold.co/80x80/3B352E/FAF8F5?text=陈',
+        readTime: '12 分钟精读',
+        quality: '深度策展长文',
+        accessType: 'paid',
+        price: 29,
+        likes: 196,
+        views: 4890,
+        createdAt: '2026-11-30',
+        coverGradient: 'from-[#23211E] via-[#4A3F2F] to-[#1A1816]',
+        coverTag: '商业研报',
+        summary: '过去十年，部分消费品牌依赖高频联名与符号曝光获取注意力；而在当下，经历过信息筛选疲劳的 25–40 岁人群更看重“可验证的工艺诚意、清晰的立场与稳定的审美审美秩序”。',
+        fullText: [
+          '在商业叙事逐渐祛魅的阶段，消费者对“宏大口号”与“制造稀缺”的敏感度正在下降，转而对具体、真实、可触摸的细节产生深层信任。',
+          '一、审美主权的觉醒：年轻一代不再被动接受单一权威定义风格，而是通过跨界阅读、独立影像与器物收藏建立自己的判断坐标系。品牌若想进入他们的日常选择清单，必须提供足够扎实的产品理由与文化语境。',
+          '二、交易关系的重构：当内容具备独立价值时，付费订阅与创作者打赏不再是施舍或妥协，而是一种双向确认——用户为高质量的时间节省与审美共鸣付费，创作者则获得不受算法绑架的创作尊严。',
+          '三、品牌落地的三个动作：1）明确品牌不做什么；2）用长周期影像记录真实制造与策展过程；3）在私域与线下节点提供高密度、低噪音的交流体验。'
+        ],
+        comments: [
+          {
+            id: 'c-3',
+            author: '林墨轩',
+            role: '独立纪录片导演',
+            time: '5 小时前',
+            text: '“审美主权”这个提法非常精准，影像创作者和品牌方其实都在面对同一批更挑剔也更真诚的观众。'
+          }
+        ]
+      },
+      {
+        id: 'item-goods-celadon',
+        type: 'goods',
+        category: '器物美学',
+        title: '《器与序》龙泉青瓷梅子青手工茶盏对杯（限量编号 200 套）',
+        subtitle: '由非遗窑口匠人手工拉坯与传统柴烧釉色烧制，随附独立编号收藏证书与《臻叙器物笔记》别册。',
+        authorId: 'user-lin',
+        authorName: '林墨轩',
+        authorTitle: '策展监制 · 联合出品',
+        authorAvatar: 'https://placehold.co/80x80/2A2621/E6DEC8?text=林',
+        duration: '限量 200 套',
+        quality: '顺丰保价 · 破损包赔',
+        accessType: 'free', // 购买商品走独立商品订单流程
+        price: 468,
+        memberPrice: 398,
+        stock: 36,
+        likes: 238,
+        views: 3750,
+        createdAt: '2026-12-01',
+        coverGradient: 'from-[#1F2A26] via-[#354942] to-[#161D1A]',
+        coverTag: '臻选器物',
+        summary: '梅子青釉色温润如玉，在自然光与暖灯下呈现微妙层次。每一套均附匠人签名编号卡与防震礼盒，适合书房品茗、商务赠礼或日常静心使用。',
+        specs: '材质：高岭土与传统草木灰釉 · 规格：单盏约 85ml · 包装：定制亚麻礼盒 + 证书',
+        comments: [
+          {
+            id: 'c-4',
+            author: '苏晚晴',
+            role: '品牌主理人',
+            time: '1 小时前',
+            text: '送给核心合作伙伴非常合适，既有东方器物的温润感，包装也不流于俗套。'
+          }
+        ]
+      },
+      {
+        id: 'item-video-soundscape',
+        type: 'video',
+        category: '独立影像',
+        title: '城市夜航：凌晨四点的港口、烘焙工坊与夜班电台',
+        subtitle: '一部关于城市运转脉搏的双声道纪实短片，捕捉不被白昼看见的职业坚守与光影过渡。',
+        authorId: 'user-chen',
+        authorName: '陈屿白',
+        authorTitle: '空间策展人与商业观察者',
+        authorAvatar: 'https://placehold.co/80x80/3B352E/FAF8F5?text=陈',
+        duration: '22:15',
+        quality: '4K · 免费公开',
+        accessType: 'free',
+        price: 0,
+        likes: 312,
+        views: 8190,
+        createdAt: '2026-12-02',
+        coverGradient: 'from-[#1B2028] via-[#2E3847] to-[#12151B]',
+        coverTag: '公开纪实',
+        chapters: [
+          { time: '00:00', title: '03:50 深水港集装箱桥吊的第一次鸣笛' },
+          { time: '08:10', title: '04:30 石窑面包房的麦香与揉面节奏' },
+          { time: '15:45', title: '05:20 城市第一缕晨光中的归途' }
+        ],
+        summary: '免费向所有访客开放的精选纪实短片。你可以直接在线观看、收藏或通过“打赏支持创作者”向制作团队表达心意。',
+        comments: []
+      },
+      {
+        id: 'item-article-curatorial-brand',
+        type: 'article',
+        category: '人物访谈',
+        title: '对话独立出版人：如何在碎片化时代经营一本“慢杂志”',
+        subtitle: '探讨选题策展、纸张触感、订阅制留存与垂直圈层口碑传播的实战经验。',
+        authorId: 'user-lin',
+        authorName: '林墨轩',
+        authorTitle: '独立纪录片导演',
+        authorAvatar: 'https://placehold.co/80x80/2A2621/E6DEC8?text=林',
+        readTime: '9 分钟精读',
+        quality: '会员 / 免费试读',
+        accessType: 'free',
+        price: 0,
+        likes: 154,
+        views: 3120,
+        createdAt: '2026-11-25',
+        coverGradient: 'from-[#2C251E] via-[#4A3B2C] to-[#1A1612]',
+        coverTag: '人物访谈',
+        summary: '出版与策展的核心从来不是追逐热点，而是替读者筛掉噪音、保留值得反复翻阅的思考。',
+        fullText: [
+          '当信息获取成本趋近于零，“替用户做减法”成为内容平台与独立出版物最核心的护城河。',
+          '在访谈中，主理人分享了他们如何通过季度主题策划、深度田野走访以及克制的商业赞助，维持连续八年的稳定发行与高续订率。'
+        ],
+        comments: []
+      },
+      {
+        id: 'item-goods-linen-journal',
+        type: 'goods',
+        category: '器物美学',
+        title: '《臻叙》亚麻精装策展手账与年度商业审美年鉴',
+        subtitle: '120g 瑞典蒙肯纸内页，180° 平摊装订，收录年度 24 篇深度策展笔记与灵感留白页。',
+        authorId: 'user-chen',
+        authorName: '陈屿白',
+        authorTitle: '空间策展人与商业观察者',
+        authorAvatar: 'https://placehold.co/80x80/3B352E/FAF8F5?text=陈',
+        duration: '现货发售',
+        quality: '精装典藏 · 顺丰包邮',
+        accessType: 'free',
+        price: 168,
+        memberPrice: 138,
+        stock: 85,
+        likes: 173,
+        views: 2940,
+        createdAt: '2026-11-29',
+        coverGradient: 'from-[#2B2620] via-[#473E33] to-[#191613]',
+        coverTag: '策展年鉴',
+        summary: '兼具商务会议记录与个人灵感沉淀的精装手账，附赠香槟金书签带与策展索引页。',
+        specs: '装帧：亚麻硬壳精装 · 页数：240 页 · 尺寸：148mm × 210mm（A5）',
+        comments: []
+      }
+    ];
+
+    const INITIAL_ORDERS = [
+      {
+        id: 'ORD-20261201-8841',
+        userId: 'user-su',
+        userName: '苏晚晴',
+        category: 'membership',
+        title: '臻享月度会员（30 天尊享权益）',
+        amount: 68.00,
+        paymentMethod: '臻叙钱包余额',
+        status: 'PAID',
+        statusText: '已支付 · 权益已生效',
+        createdAt: '2026-12-01 19:20',
+        breakdown: {
+          creatorShare: 0,
+          platformFee: 68.00,
+          taxReserve: 0
+        },
+        note: '会员权益自动开通，解锁全站 4K 深度视频与会员长文'
+      },
+      {
+        id: 'ORD-20261129-5109',
+        userId: 'user-lin',
+        userName: '林墨轩',
+        category: 'tip',
+        title: '打赏支持《从“符号炫耀”到“文化主权”》作者陈屿白',
+        amount: 100.00,
+        paymentMethod: '微信扫码支付',
+        status: 'PAID',
+        statusText: '已支付 · 已结算至创作者收益',
+        createdAt: '2026-11-29 11:08',
+        breakdown: {
+          creatorShare: 85.00,
+          platformFee: 10.00,
+          taxReserve: 5.00
+        },
+        note: '创作者净得 85%（¥85.00），平台服务费 10%，税费预留 5%'
+      }
+    ];
+
+    const INITIAL_INQUIRIES = [
+      {
+        id: 'INQ-202601',
+        company: '观澜建筑事务所',
+        contact: '周女士',
+        phoneOrEmail: 'zhou@guanlan-arch.cn',
+        budget: '¥15万 - ¥30万',
+        serviceType: '品牌纪录片与空间影像定制',
+        message: '希望为年度落成的滨江艺术中心拍摄一部 15 分钟深度纪录片，并在臻叙平台进行策展首映。',
+        createdAt: '2026-11-27 15:40',
+        status: '顾问已受理'
+      }
+    ];
+
+    /**
+     * -----------------------------------------------------------------------
+     * 3. 跨端状态持久化与云端快照同步服务层（预留后端 API 对接结构）
+     * -----------------------------------------------------------------------
+     * 设计说明：
+     * - 本地实时持久化：写入 localStorage (`ZHENXU_COMMERCIAL_STATE_V1`)
+     * - 跨设备/云端档案同步：维护每个账号的“云端档案快照”（`ZHENXU_CLOUD_SNAPSHOT_<userId>`），
+     *   支持“推送同步至云端”、“从云端拉取恢复”、“导出 JSON 档案”与“导入跨设备档案”，
+     *   切换账号或模拟新设备登录时自动合并/加载用户资产、权益、收藏、历史与订单。
+     */
+    function createDefaultState() {
+      return {
+        currentUserId: 'user-su', // 默认以臻享会员身份体验，方便直接测试付费解锁、打赏与购物流转
+        accounts: JSON.parse(JSON.stringify(DEMO_ACCOUNTS)),
+        items: JSON.parse(JSON.stringify(INITIAL_ITEMS)),
+        orders: JSON.parse(JSON.stringify(INITIAL_ORDERS)),
+        inquiries: JSON.parse(JSON.stringify(INITIAL_INQUIRIES)),
+        syncLog: [
+          {
+            time: '2026-12-02 22:10',
+            device: 'Web · Chrome / 桌面端',
+            event: '初始化本地与云端档案快照服务'
+          }
+        ],
+        lastSyncedAt: new Date().toISOString()
+      };
+    }
+
+    function loadAppState() {
+      try {
+        const raw = localStorage.getItem(COMMERCIAL_CONFIG.storageKeys.appState);
+        if (!raw) {
+          const initial = createDefaultState();
+          saveAppState(initial, false);
+          return initial;
+        }
+        const parsed = JSON.parse(raw);
+        // 兜底补全缺失字段，确保跨版本升级不报错
+        const fallback = createDefaultState();
+        return {
+          ...fallback,
+          ...parsed,
+          accounts: { ...fallback.accounts, ...(parsed.accounts || {}) },
+          items: Array.isArray(parsed.items) && parsed.items.length > 0 ? parsed.items : fallback.items,
+          orders: Array.isArray(parsed.orders) ? parsed.orders : fallback.orders,
+          inquiries: Array.isArray(parsed.inquiries) ? parsed.inquiries : fallback.inquiries,
+          syncLog: Array.isArray(parsed.syncLog) ? parsed.syncLog : fallback.syncLog
+        };
+      } catch (err) {
+        console.error('读取本地状态失败，已回退至安全默认状态：', err);
+        return createDefaultState();
+      }
+    }
+
+    function saveAppState(stateToSave, updateCloudSnapshot = true) {
+      try {
+        stateToSave.lastSyncedAt = new Date().toISOString();
+        localStorage.setItem(COMMERCIAL_CONFIG.storageKeys.appState, JSON.stringify(stateToSave));
+        if (updateCloudSnapshot && stateToSave.currentUserId) {
+          syncUserCloudSnapshot(stateToSave.currentUserId, '自动同步本地变更至云端档案', stateToSave);
+        }
+      } catch (err) {
+        console.error('保存状态失败：', err);
+        showToast('存储空间受限，部分本地缓存未能写入', 'error');
+      }
+    }
+
+    /**
+     * 模拟后端 Cloud Profile Sync API:
+     * GET  /api/v1/users/{id}/cloud-snapshot
+     * PUT  /api/v1/users/{id}/cloud-snapshot
+     */
+    function syncUserCloudSnapshot(userId, reason = '手动同步', sourceState = appState) {
+      if (!userId || !sourceState.accounts[userId]) return null;
+      const user = sourceState.accounts[userId];
+      user.updatedAt = new Date().toISOString();
+      const userOrders = sourceState.orders.filter(o => o.userId === userId);
+      const snapshot = {
+        schemaVersion: '1.0.0',
+        syncedAt: user.updatedAt,
+        reason,
+        profile: JSON.parse(JSON.stringify(user)),
+        orders: JSON.parse(JSON.stringify(userOrders))
+      };
+      try {
+        localStorage.setItem(
+          COMMERCIAL_CONFIG.storageKeys.cloudSnapshotPrefix + userId,
+          JSON.stringify(snapshot)
+        );
+        sourceState.syncLog = [
+          {
+            time: formatNowShort(),
+            device: detectDeviceLabel(),
+            event: `${user.name} · ${reason}`
+          },
+          ...(sourceState.syncLog || []).slice(0, 19)
+        ];
+        localStorage.setItem(COMMERCIAL_CONFIG.storageKeys.appState, JSON.stringify(sourceState));
+        return snapshot;
+      } catch (err) {
+        console.error('云端快照同步失败：', err);
+        return null;
+      }
+    }
+
+    function pullUserCloudSnapshot(userId) {
+      try {
+        const raw = localStorage.getItem(COMMERCIAL_CONFIG.storageKeys.cloudSnapshotPrefix + userId);
+        if (!raw) return null;
+        const snapshot = JSON.parse(raw);
+        if (!snapshot.profile) return null;
+
+        appState.accounts[userId] = {
+          ...appState.accounts[userId],
+          ...snapshot.profile
+        };
+        if (Array.isArray(snapshot.orders)) {
+          const otherOrders = appState.orders.filter(o => o.userId !== userId);
+          appState.orders = [...snapshot.orders, ...otherOrders];
+        }
+        appState.syncLog = [
+          {
+            time: formatNowShort(),
+            device: detectDeviceLabel(),
+            event: `从云端快照恢复 ${snapshot.profile.name} 的跨端档案`
+          },
+          ...appState.syncLog.slice(0, 19)
+        ];
+        localStorage.setItem(COMMERCIAL_CONFIG.storageKeys.appState, JSON.stringify(appState));
+        return snapshot;
+      } catch (err) {
+        console.error('拉取云端快照失败：', err);
+        return null;
+      }
+    }
+
+    // 全局运行时状态
+    let appState = loadAppState();
+    let uiState = {
+      formatFilter: 'all',     // 'all' | 'video' | 'article' | 'goods'
+      categoryFilter: '全部',  // '全部' | 分类名
+      searchQuery: '',
+      sortBy: 'featured',
+      isLoadingFeed: false,
+      activeItemId: null,
+      isSubmitting: false      // 全局防重复提交锁
+    };
+
+    // 确保初始账号均有云端快照
+    Object.keys(appState.accounts).forEach(uid => {
+      const key = COMMERCIAL_CONFIG.storageKeys.cloudSnapshotPrefix + uid;
+      if (!localStorage.getItem(key)) {
+        syncUserCloudSnapshot(uid, '初始化云端档案快照', appState);
+      }
+    });
+
+    /**
+     * -----------------------------------------------------------------------
+     * 4. 工具函数：格式化、权限校验、权益判断与防重提交
+     * -----------------------------------------------------------------------
+     */
+    function getCurrentUser() {
+      if (!appState.currentUserId) return null;
+      return appState.accounts[appState.currentUserId] || null;
+    }
+
+    function isUserMembershipActive(user) {
+      if (!user || !user.membership || !user.membership.isActive) return false;
+      if (!user.membership.expiresAt) return true;
+      const exp = new Date(user.membership.expiresAt + 'T23:59:59');
+      return exp >= new Date();
+    }
+
+    /**
+     * 判断当前用户是否拥有某条内容的观看/阅读权限
+     */
+    function hasContentAccess(item, user = getCurrentUser()) {
+      if (!item) return false;
+      if (item.type === 'goods') return true;
+      if (item.accessType === 'free') return true;
+      if (!user) return false;
+      if (user.id === item.authorId) return true; // 作者本人可查看
+      if (isUserMembershipActive(user)) return true; // 有效臻享会员解锁全站内容
+      if (Array.isArray(user.unlockedItemIds) && user.unlockedItemIds.includes(item.id)) {
+        return true; // 已单篇/单集付费解锁
+      }
+      return false;
+    }
+
+    function formatCurrency(num) {
+      const val = Number(num || 0);
+      return '¥' + val.toFixed(2).replace(/\.00$/, '');
+    }
+
+    function formatNowShort() {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+    }
+
+    function detectDeviceLabel() {
+      const isMobile = window.innerWidth < 768;
+      return isMobile ? 'Mobile · 触屏端' : 'Desktop · 桌面浏览器';
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colorMap = {
+        success: 'bg-ink text-ivoryPure border-gold',
+        error: 'bg-crimsonFine text-white border-crimsonFine',
+        info: 'bg-ivoryPure text-ink border-goldBorder'
+      };
+      toast.className = `panel-reveal pointer-events-auto px-4 py-3 rounded-xl border shadow-editorial text-xs sm:text-sm flex items-center gap-2.5 ${colorMap[type] || colorMap.info}`;
+      const dotColor = type === 'error' ? 'bg-white' : 'bg-gold';
+      toast.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0 ${dotColor}"></span><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 3200);
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 5. 顶栏用户状态与导航交互渲染
+     * -----------------------------------------------------------------------
+     */
+    function renderHeaderAuth() {
+      const area = document.getElementById('headerAuthArea');
+      const user = getCurrentUser();
+
+      if (!user) {
+        area.innerHTML = `
+          <button
+            type="button"
+            onclick="openAuthModal('login')"
+            class="px-3.5 py-2 rounded-full text-xs sm:text-sm text-ink hover:bg-warmSurface border border-hairline transition-colors"
+          >
+            登录 / 注册
+          </button>
+        `;
+        return;
+      }
+
+      const memberActive = isUserMembershipActive(user);
+      area.innerHTML = `
+        <button
+          type="button"
+          onclick="openAccountSwitcherModal()"
+          class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs text-slateMuted hover:text-ink bg-ivoryPure hover:bg-warmSurface border border-hairline transition-colors"
+          title="快速切换预设账号或已登录账号"
+        >
+          <span class="w-1.5 h-1.5 rounded-full bg-emeraldFine"></span>
+          <span>切换账号</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="openProfileModal('overview')"
+          class="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-ivoryPure hover:bg-warmSurface border border-goldBorder transition-all"
+        >
+          <img
+            src="${escapeHtml(user.avatar)}"
+            onerror="this.src='https://placehold.co/64x64/2A2621/E6DEC8?text=臻'"
+            alt="${escapeHtml(user.name)}"
+            class="w-7 h-7 rounded-full object-cover border border-goldBorder"
+          />
+          <span class="text-xs sm:text-sm font-medium text-ink max-w-[84px] truncate">${escapeHtml(user.name)}</span>
+          ${memberActive ? `<span class="hidden md:inline-block px-1.5 py-0.5 rounded bg-goldSoft text-[10px] font-medium text-gold border border-goldBorder">臻享</span>` : ''}
+        </button>
+      `;
+    }
+
+    function navigateToHome() {
+      uiState.formatFilter = 'all';
+      uiState.categoryFilter = '全部';
+      uiState.searchQuery = '';
+      uiState.sortBy = 'featured';
+      const searchEl = document.getElementById('searchInput');
+      const sortEl = document.getElementById('sortSelect');
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (searchEl) searchEl.value = '';
+      if (sortEl) sortEl.value = 'featured';
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderFilterControls();
+      renderFeed();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function scrollToFeed(format = 'all') {
+      uiState.formatFilter = format;
+      renderFilterControls();
+      renderFeed();
+      const target = document.getElementById('feedSection');
+      if (target) {
+        target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 6. 筛选、搜索、排序与内容网格渲染
+     * -----------------------------------------------------------------------
+     */
+    const FORMAT_OPTIONS = [
+      { id: 'all', label: '全部策展' },
+      { id: 'video', label: '深度影像' },
+      { id: 'article', label: '图文策展' },
+      { id: 'goods', label: '臻选好物' }
+    ];
+
+    const CATEGORY_OPTIONS = ['全部', '建筑空间', '商业洞察', '独立影像', '器物美学', '人物访谈'];
+
+    function renderFilterControls() {
+      const formatContainer = document.getElementById('formatTabs');
+      formatContainer.innerHTML = FORMAT_OPTIONS.map(opt => {
+        const active = uiState.formatFilter === opt.id;
+        return `
+          <button
+            type="button"
+            onclick="selectFormat('${opt.id}')"
+            class="shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all ${
+              active
+                ? 'bg-ink text-ivoryPure'
+                : 'bg-ivoryPure text-slateMuted hover:text-ink border border-hairline'
+            }"
+          >
+            ${opt.label}
+          </button>
+        `;
+      }).join('');
+
+      const catContainer = document.getElementById('categoryPills');
+      catContainer.innerHTML = CATEGORY_OPTIONS.map(cat => {
+        const active = uiState.categoryFilter === cat;
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${escapeHtml(cat)}')"
+            class="shrink-0 px-3 py-1 rounded-full text-xs transition-all ${
+              active
+                ? 'bg-goldSoft text-ink border border-gold font-medium'
+                : 'text-slateMuted hover:text-ink hover:bg-warmSurface'
+            }"
+          >
+            ${escapeHtml(cat)}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectFormat(fmt) {
+      uiState.formatFilter = fmt;
+      triggerFeedRefresh();
+    }
+
+    function selectCategory(cat) {
+      uiState.categoryFilter = cat;
+      triggerFeedRefresh();
+    }
+
+    function handleSearchChange(val) {
+      uiState.searchQuery = val.trim();
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', !uiState.searchQuery);
+      }
+      renderFeed();
+    }
+
+    function clearSearch() {
+      uiState.searchQuery = '';
+      const input = document.getElementById('searchInput');
+      if (input) input.value = '';
+      document.getElementById('clearSearchBtn')?.classList.add('hidden');
+      renderFeed();
+    }
+
+    function handleSortChange(val) {
+      uiState.sortBy = val;
+      renderFeed();
+    }
+
+    function triggerFeedRefresh() {
+      uiState.isLoadingFeed = true;
+      renderFilterControls();
+      renderFeed();
+      setTimeout(() => {
+        uiState.isLoadingFeed = false;
+        renderFeed();
+      }, 180);
+    }
+
+    function getFilteredSortedItems() {
+      const q = uiState.searchQuery.toLowerCase();
+      let list = appState.items.filter(item => {
+        if (uiState.formatFilter !== 'all' && item.type !== uiState.formatFilter) return false;
+        if (uiState.categoryFilter !== '全部' && item.category !== uiState.categoryFilter) return false;
+        if (q) {
+          const hay = `${item.title} ${item.subtitle} ${item.category} ${item.authorName} ${item.summary || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (uiState.sortBy === 'newest') {
+        list.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      } else if (uiState.sortBy === 'popular') {
+        list.sort((a, b) => ((b.likes || 0) * 3 + (b.views || 0)) - ((a.likes || 0) * 3 + (a.views || 0)));
+      } else if (uiState.sortBy === 'priceAsc') {
+        list.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
+      }
+      return list;
+    }
+
+    function renderFeed() {
+      const grid = document.getElementById('feedGrid');
+      const countText = document.getElementById('resultCountText');
+      const summaryText = document.getElementById('activeFilterSummary');
+
+      if (uiState.isLoadingFeed) {
+        countText.textContent = '正在筛选臻选内容...';
+        grid.innerHTML = Array.from({ length: 3 }).map(() => `
+          <div class="rounded-2xl bg-ivoryPure border border-hairline p-4 space-y-4 skeleton-pulse">
+            <div class="aspect-[16/10] rounded-xl bg-warmSurface"></div>
+            <div class="h-4 w-24 rounded bg-warmSurface"></div>
+            <div class="h-6 w-3/4 rounded bg-warmSurface"></div>
+            <div class="h-4 w-full rounded bg-warmSurface"></div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const items = getFilteredSortedItems();
+      const user = getCurrentUser();
+
+      countText.textContent = `共呈现 ${items.length} 件策展作品与器物`;
+      const parts = [];
+      if (uiState.formatFilter !== 'all') {
+        const fObj = FORMAT_OPTIONS.find(f => f.id === uiState.formatFilter);
+        if (fObj) parts.push(fObj.label);
+      }
+      if (uiState.categoryFilter !== '全部') parts.push(uiState.categoryFilter);
+      if (uiState.searchQuery) parts.push(`关键词：“${uiState.searchQuery}”`);
+      summaryText.textContent = parts.length ? `当前筛选：${parts.join(' · ')}` : '展示全站高价值策展与臻选好物';
+
+      if (items.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full rounded-2xl bg-ivoryPure border border-hairline p-10 text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-warmSurface border border-goldBorder mx-auto flex items-center justify-center text-gold font-editorial text-lg">
+              叙
+            </div>
+            <h3 class="font-editorial text-lg font-semibold text-ink">未找到符合当前筛选条件的策展内容</h3>
+            <p class="text-sm text-slateMuted max-w-md mx-auto">
+              您可以尝试清空搜索关键词、切换其他主题分类，或亲自发布一篇新的深度影像与策展笔记。
+            </p>
+            <div class="flex items-center justify-center gap-3 pt-1">
+              <button type="button" onclick="navigateToHome()" class="px-4 py-2 rounded-full bg-ink text-ivoryPure text-xs sm:text-sm font-medium">
+                重置筛选条件
+              </button>
+              <button type="button" onclick="openPublishModal()" class="px-4 py-2 rounded-full bg-warmSurface hover:bg-warmHover text-ink border border-hairline text-xs sm:text-sm font-medium">
+                发布新作品
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const unlocked = hasContentAccess(item, user);
+        const isSaved = user && Array.isArray(user.savedIds) && user.savedIds.includes(item.id);
+        const typeBadge = item.type === 'video' ? '深度影像' : item.type === 'article' ? '图文策展' : '臻选好物';
+
+        let accessPill = '';
+        if (item.type === 'goods') {
+          const effectivePrice = (user && isUserMembershipActive(user) && item.memberPrice) ? item.memberPrice : item.price;
+          accessPill = `<span class="px-2.5 py-1 rounded-full bg-goldSoft text-ink border border-goldBorder text-xs font-medium">${formatCurrency(effectivePrice)}</span>`;
+        } else if (item.accessType === 'free') {
+          accessPill = `<span class="px-2.5 py-1 rounded-full bg-warmSurface text-slateMuted text-xs">免费开放</span>`;
+        } else if (unlocked) {
+          accessPill = `<span class="px-2.5 py-1 rounded-full bg-emeraldFine/10 text-emeraldFine text-xs font-medium">已解锁权益</span>`;
+        } else if (item.accessType === 'member') {
+          accessPill = `<span class="px-2.5 py-1 rounded-full bg-goldSoft text-gold border border-goldBorder text-xs font-medium">臻享会员 / ${formatCurrency(item.price)}</span>`;
+        } else {
+          accessPill = `<span class="px-2.5 py-1 rounded-full bg-warmSurface text-ink border border-goldBorder text-xs font-medium">单篇解锁 ${formatCurrency(item.price)}</span>`;
+        }
+
+        return `
+          <article
+            onclick="openItemDetail('${escapeHtml(item.id)}')"
+            class="group cursor-pointer rounded-2xl bg-ivoryPure border border-hairline hover:border-gold transition-all overflow-hidden flex flex-col justify-between"
+          >
+            <div>
+              <!-- 封面视觉区 -->
+              <div class="relative aspect-[16/10] bg-gradient-to-br ${escapeHtml(item.coverGradient || 'from-[#26231F] to-[#151412]')} p-4 sm:p-5 flex flex-col justify-between text-ivoryPure overflow-hidden">
+                <div class="flex items-center justify-between gap-2 text-[11px]">
+                  <span class="px-2.5 py-1 rounded-full bg-black/40 backdrop-blur-xs border border-white/15 text-ivoryPure/95">
+                    ${typeBadge} · ${escapeHtml(item.category)}
+                  </span>
+                  <span class="px-2.5 py-1 rounded-full bg-black/40 text-goldLight">
+                    ${escapeHtml(item.duration || item.readTime || item.coverTag || '')}
+                  </span>
+                </div>
+
+                ${item.type === 'video' ? `
+                  <div class="self-center w-12 h-12 rounded-full bg-ivoryPure/15 backdrop-blur-xs border border-goldLight/60 flex items-center justify-center group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5 text-goldLight ml-0.5" fill="currentColor" viewBox="0 0 24 24">
+                      <path d="M8 5v14l11-7z" />
+                    </svg>
+                  </div>
+                ` : `<div></div>`}
+
+                <div class="flex items-center justify-between text-[11px] text-ivoryPure/80">
+                  <span>${escapeHtml(item.quality || '')}</span>
+                  <span>${item.views || 0} 次浏览</span>
+                </div>
+              </div>
+
+              <!-- 标题与摘要 -->
+              <div class="p-5 pb-3 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  ${accessPill}
+                  <span class="text-xs text-slateLight">${escapeHtml(item.createdAt || '')}</span>
+                </div>
+
+                <h3 class="font-editorial text-lg font-semibold text-ink leading-snug group-hover:text-gold transition-colors line-clamp-2">
+                  ${escapeHtml(item.title)}
+                </h3>
+
+                <p class="text-xs sm:text-sm text-slateMuted leading-relaxed line-clamp-2">
+                  ${escapeHtml(item.subtitle)}
+                </p>
+              </div>
+            </div>
+
+            <!-- 底部创作者与收藏互动 -->
+            <div class="px-5 py-3.5 border-t border-hairline flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img
+                  src="${escapeHtml(item.authorAvatar || 'https://placehold.co/64x64/2A2621/E6DEC8?text=臻')}"
+                  onerror="this.src='https://placehold.co/64x64/2A2621/E6DEC8?text=臻'"
+                  alt="${escapeHtml(item.authorName)}"
+                  class="w-7 h-7 rounded-full object-cover border border-goldBorder shrink-0"
+                />
+                <div class="min-w-0">
+                  <div class="text-xs font-medium text-ink truncate">${escapeHtml(item.authorName)}</div>
+                  <div class="text-[11px] text-slateLight truncate">${escapeHtml(item.authorTitle || '策展创作者')}</div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0" onclick="event.stopPropagation()">
+                <button
+                  type="button"
+                  onclick="toggleBookmark('${escapeHtml(item.id)}')"
+                  class="p-2 rounded-full hover:bg-warmSurface border border-transparent hover:border-hairline transition-colors ${isSaved ? 'text-gold' : 'text-slateMuted'}"
+                  title="${isSaved ? '取消收藏' : '收藏到个人档案'}"
+                >
+                  <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 7. 模态框统一打开/关闭机制
+     * -----------------------------------------------------------------------
+     */
+    function openModal(htmlContent, maxWidthClass = 'max-w-4xl') {
+      const backdrop = document.getElementById('modalBackdrop');
+      const dialog = document.getElementById('modalDialog');
+      dialog.className = `panel-reveal w-full ${maxWidthClass} rounded-2xl bg-ivory border border-goldBorder shadow-drawer overflow-hidden text-ink my-auto`;
+      dialog.innerHTML = htmlContent;
+      backdrop.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modalBackdrop');
+      const dialog = document.getElementById('modalDialog');
+      backdrop.classList.add('hidden');
+      dialog.innerHTML = '';
+      document.body.style.overflow = '';
+      uiState.activeItemId = null;
+    }
+
+    document.getElementById('modalBackdrop').addEventListener('click', closeModal);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !document.getElementById('modalBackdrop').classList.contains('hidden')) {
+        closeModal();
+      }
+    });
+
+    /**
+     * -----------------------------------------------------------------------
+     * 8. 详情页模态框：视频播放器与章节、长文阅读器、商品购买、打赏与评论
+     * -----------------------------------------------------------------------
+     */
+    function openItemDetail(itemId) {
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) {
+        showToast('未找到该内容记录', 'error');
+        return;
+      }
+      uiState.activeItemId = itemId;
+
+      // 增加浏览数并记录用户浏览历史
+      item.views = (item.views || 0) + 1;
+      const user = getCurrentUser();
+      if (user) {
+        user.historyIds = [itemId, ...(user.historyIds || []).filter(id => id !== itemId)].slice(0, 30);
+        saveAppState(appState, true);
+      } else {
+        saveAppState(appState, false);
+      }
+
+      renderItemDetailModal(item);
+      renderFeed();
+    }
+
+    function renderItemDetailModal(item) {
+      const user = getCurrentUser();
+      const unlocked = hasContentAccess(item, user);
+      const isLiked = user && Array.isArray(user.likedIds) && user.likedIds.includes(item.id);
+      const isSaved = user && Array.isArray(user.savedIds) && user.savedIds.includes(item.id);
+      const isFollowing = user && Array.isArray(user.followedCreators) && user.followedCreators.includes(item.authorId);
+
+      const memberActive = user && isUserMembershipActive(user);
+      const effectiveGoodsPrice = (memberActive && item.memberPrice) ? item.memberPrice : item.price;
+
+      let mediaOrBodyBlock = '';
+
+      if (item.type === 'goods') {
+        mediaOrBodyBlock = `
+          <div class="rounded-2xl bg-gradient-to-br ${escapeHtml(item.coverGradient)} p-6 sm:p-8 text-ivoryPure flex flex-col justify-between min-h-[240px]">
+            <div class="flex items-center justify-between text-xs">
+              <span class="px-3 py-1 rounded-full bg-black/40 border border-goldLight/40 text-goldLight">臻选器物 · 限量策展</span>
+              <span class="text-ivoryPure/80">库存 ${item.stock ?? 20} 套</span>
+            </div>
+            <div class="my-6">
+              <h3 class="font-editorial text-2xl font-semibold">${escapeHtml(item.title)}</h3>
+              <p class="text-xs sm:text-sm text-ivoryPure/80 mt-2">${escapeHtml(item.specs || '甄选材质与匠心工艺监制')}</p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-white/15">
+              <div>
+                <div class="text-xs text-ivoryPure/70">当前到手价${memberActive ? '（臻享会员专享价）' : ''}</div>
+                <div class="font-editorial text-2xl font-semibold text-goldLight">
+                  ${formatCurrency(effectiveGoodsPrice)}
+                  ${memberActive && item.memberPrice ? `<span class="text-xs line-through text-ivoryPure/50 ml-1.5">${formatCurrency(item.price)}</span>` : ''}
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="openCheckoutModal({
+                  orderType: 'goods',
+                  itemId: '${escapeHtml(item.id)}',
+                  title: '${escapeHtml(item.title)}',
+                  amount: ${Number(effectiveGoodsPrice)},
+                  creatorId: '${escapeHtml(item.authorId)}',
+                  creatorName: '${escapeHtml(item.authorName)}'
+                })"
+                class="px-6 py-3 rounded-full bg-gold hover:bg-goldLight text-ink text-sm font-semibold transition-colors"
+              >
+                立即购买此器物
+              </button>
+            </div>
+          </div>
+        `;
+      } else if (item.type === 'video') {
+        if (unlocked) {
+          const chaptersHtml = (item.chapters || [{ time: '00:00', title: '完整正片' }]).map((ch, idx) => `
+            <button
+              type="button"
+              onclick="selectVideoChapter('${escapeHtml(item.id)}', ${idx})"
+              class="w-full text-left px-3.5 py-2.5 rounded-xl bg-warmSurface hover:bg-warmHover border border-hairline flex items-center justify-between gap-3 text-xs transition-colors"
+            >
+              <span class="font-medium text-ink truncate">${idx + 1}. ${escapeHtml(ch.title)}</span>
+              <span class="text-gold font-mono shrink-0">${escapeHtml(ch.time)}</span>
+            </button>
+          `).join('');
+
+          mediaOrBodyBlock = `
+            <div class="space-y-4">
+              <div class="rounded-2xl cinema-backdrop p-6 text-ivoryPure space-y-5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="px-3 py-1 rounded-full bg-emeraldFine/25 text-emerald-200 border border-emerald-400/30">
+                    ● 4K HDR 母带已解锁播放
+                  </span>
+                  <span class="text-ivoryPure/75">${escapeHtml(item.duration || '25:00')} · ${escapeHtml(item.quality || '4K')}</span>
+                </div>
+
+                <div id="videoPlaybackStage" class="py-6 text-center space-y-2 border-t border-b border-white/10">
+                  <div class="text-xs uppercase tracking-[0.2em] text-goldLight">NOW PLAYING · CHAPTER 01</div>
+                  <div id="activeChapterTitle" class="font-editorial text-lg sm:text-xl font-medium text-ivoryPure">
+                    ${escapeHtml((item.chapters && item.chapters[0]?.title) || item.title)}
+                  </div>
+                  <p class="text-xs text-ivoryPure/70 max-w-lg mx-auto">
+                    此处为内置高清影像交互播放器（演示环境以章节导览与时间轴切换模拟 4K 流媒体播放；接入后端后可对接 HLS/DASH 点播流与防盗链签名）。
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="showToast('已切换至 4K 超清码率与立体声音轨', 'success')" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-ivoryPure">
+                      4K 画质
+                    </button>
+                    <button type="button" onclick="showToast('已开启策展双语字幕与商业笔记同步', 'info')" class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-ivoryPure">
+                      策展字幕
+                    </button>
+                  </div>
+                  <span class="text-goldLight">权益状态：可完整观看</span>
+                </div>
+              </div>
+
+              <div class="space-y-2">
+                <div class="text-xs font-medium text-slateMuted">分镜与商业笔记章节（点击跳转）</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  ${chaptersHtml}
+                </div>
+              </div>
+            </div>
+          `;
+        } else {
+          // 付费/会员锁定态
+          mediaOrBodyBlock = `
+            <div class="rounded-2xl cinema-backdrop p-6 sm:p-8 text-ivoryPure text-center space-y-4">
+              <span class="inline-block px-3 py-1 rounded-full bg-gold/20 border border-goldLight/50 text-goldLight text-xs">
+                ${item.accessType === 'member' ? '臻享会员专享 · 支持单集解锁' : '深度付费影像 · 单集解锁'}
+              </span>
+              <h3 class="font-editorial text-xl sm:text-2xl font-semibold">${escapeHtml(item.title)}</h3>
+              <p class="text-xs sm:text-sm text-ivoryPure/80 max-w-xl mx-auto leading-relaxed">
+                ${escapeHtml(item.subtitle)}
+              </p>
+              <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onclick="openCheckoutModal({
+                    orderType: 'content',
+                    itemId: '${escapeHtml(item.id)}',
+                    title: '单集解锁：${escapeHtml(item.title)}',
+                    amount: ${Number(item.price || 29)},
+                    creatorId: '${escapeHtml(item.authorId)}',
+                    creatorName: '${escapeHtml(item.authorName)}'
+                  })"
+                  class="px-5 py-2.5 rounded-full bg-gold hover:bg-goldLight text-ink text-xs sm:text-sm font-semibold transition-colors"
+                >
+                  单集解锁（${formatCurrency(item.price || 29)}）
+                </button>
+                <button
+                  type="button"
+                  onclick="openMembershipModal()"
+                  class="px-5 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-ivoryPure border border-white/25 text-xs sm:text-sm font-medium transition-colors"
+                >
+                  开通臻享会员全站畅看
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      } else {
+        // 图文策展长文
+        const paragraphs = Array.isArray(item.fullText) && item.fullText.length > 0
+          ? item.fullText
+          : [item.summary, '完整策展笔记持续更新中，欢迎通过下方评论与作者展开深度探讨。'];
+
+        if (unlocked) {
+          mediaOrBodyBlock = `
+            <div class="rounded-2xl bg-ivoryPure border border-hairline p-6 sm:p-8 space-y-4">
+              <div class="flex items-center justify-between text-xs text-slateMuted pb-3 border-b border-hairline">
+                <span>全文已解锁 · 适合静心精读</span>
+                <span>${escapeHtml(item.readTime || '深度长文')}</span>
+              </div>
+              <div class="space-y-4 text-sm sm:text-[15px] text-ink leading-[1.85] font-editorial">
+                ${paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+              </div>
+            </div>
+          `;
+        } else {
+          mediaOrBodyBlock = `
+            <div class="rounded-2xl bg-ivoryPure border border-goldBorder p-6 sm:p-8 space-y-5">
+              <div class="text-sm sm:text-[15px] text-ink leading-[1.8] font-editorial">
+                <p>${escapeHtml(paragraphs[0])}</p>
+              </div>
+              <div class="relative pt-6 border-t border-hairline text-center space-y-3 bg-gradient-to-b from-ivory/60 to-warmSurface rounded-xl p-6">
+                <div class="text-xs font-medium text-gold uppercase tracking-wider">全文深度研报需解锁阅读</div>
+                <p class="text-xs sm:text-sm text-slateMuted max-w-md mx-auto">
+                  解锁后可阅读完整调研结论、商业模型拆解与策展方法论，支持单篇购买或开通臻享会员畅读。
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+                  <button
+                    type="button"
+                    onclick="openCheckoutModal({
+                      orderType: 'content',
+                      itemId: '${escapeHtml(item.id)}',
+                      title: '单篇解锁：${escapeHtml(item.title)}',
+                      amount: ${Number(item.price || 19)},
+                      creatorId: '${escapeHtml(item.authorId)}',
+                      creatorName: '${escapeHtml(item.authorName)}'
+                    })"
+                    class="px-5 py-2.5 rounded-full bg-ink hover:bg-ink/90 text-ivoryPure text-xs sm:text-sm font-medium"
+                  >
+                    单篇解锁（${formatCurrency(item.price || 19)}）
+                  </button>
+                  <button
+                    type="button"
+                    onclick="openMembershipModal()"
+                    class="px-5 py-2.5 rounded-full bg-goldSoft hover:bg-gold/15 text-ink border border-goldBorder text-xs sm:text-sm font-medium"
+                  >
+                    升级臻享会员
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      const commentsHtml = (item.comments || []).length > 0
+        ? (item.comments || []).map(c => `
+            <div class="p-3.5 rounded-xl bg-warmSurface/70 border border-hairline space-y-1">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-medium text-ink">${escapeHtml(c.author)} <span class="text-slateLight font-normal">· ${escapeHtml(c.role || '圈层成员')}</span></span>
+                <span class="text-slateLight">${escapeHtml(c.time || '')}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slateMuted leading-relaxed">${escapeHtml(c.text)}</p>
+            </div>
+          `).join('')
+        : `<div class="text-xs text-slateLight py-4 text-center rounded-xl bg-warmSurface/50 border border-dashed border-hairline">暂无评论，欢迎留下您的第一条专业见解。</div>`;
+
+      openModal(`
+        <div class="max-h-[88vh] overflow-y-auto">
+          <!-- 顶部栏 -->
+          <div class="sticky top-0 z-10 bg-ivory/95 backdrop-blur-md px-5 sm:px-7 py-4 border-b border-hairline flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2 text-xs text-slateMuted">
+              <span class="px-2.5 py-0.5 rounded-full bg-warmSurface text-ink font-medium">${escapeHtml(item.category)}</span>
+              <span>·</span>
+              <span>发布于 ${escapeHtml(item.createdAt || '')}</span>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-warmSurface text-slateMuted hover:text-ink transition-colors">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="p-5 sm:p-7 space-y-6">
+            <!-- 标题与创作者信息 -->
+            <div class="space-y-3">
+              <h2 class="font-editorial text-2xl sm:text-3xl font-semibold text-ink leading-snug">
+                ${escapeHtml(item.title)}
+              </h2>
+              <p class="text-sm text-slateMuted leading-relaxed">
+                ${escapeHtml(item.subtitle)}
+              </p>
+
+              <div class="pt-2 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <img
+                    src="${escapeHtml(item.authorAvatar || 'https://placehold.co/80x80/2A2621/E6DEC8?text=臻')}"
+                    onerror="this.src='https://placehold.co/80x80/2A2621/E6DEC8?text=臻'"
+                    alt="${escapeHtml(item.authorName)}"
+                    class="w-10 h-10 rounded-full object-cover border border-goldBorder"
+                  />
+                  <div>
+                    <div class="text-sm font-medium text-ink">${escapeHtml(item.authorName)}</div>
+                    <div class="text-xs text-slateMuted">${escapeHtml(item.authorTitle || '策展创作者')}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onclick="toggleFollowCreator('${escapeHtml(item.authorId)}')"
+                    class="ml-2 px-3 py-1 rounded-full text-xs font-medium transition-colors ${
+                      isFollowing
+                        ? 'bg-warmSurface text-ink border border-goldBorder'
+                        : 'bg-ink text-ivoryPure hover:bg-ink/90'
+                    }"
+                  >
+                    ${isFollowing ? '已关注' : '+ 关注'}
+                  </button>
+                </div>
+
+                <!-- 点赞、收藏与创作者打赏 -->
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="toggleLikeItem('${escapeHtml(item.id)}')"
+                    class="px-3.5 py-1.5 rounded-full text-xs border transition-colors inline-flex items-center gap-1.5 ${
+                      isLiked
+                        ? 'bg-goldSoft text-ink border-gold font-medium'
+                        : 'bg-ivoryPure text-slateMuted hover:text-ink border-hairline'
+                    }"
+                  >
+                    <span>${isLiked ? '♥' : '♡'}</span>
+                    <span>${item.likes || 0}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onclick="toggleBookmark('${escapeHtml(item.id)}')"
+                    class="px-3.5 py-1.5 rounded-full text-xs border transition-colors ${
+                      isSaved
+                        ? 'bg-goldSoft text-ink border-gold font-medium'
+                        : 'bg-ivoryPure text-slateMuted hover:text-ink border-hairline'
+                    }"
+                  >
+                    ${isSaved ? '已收藏' : '收藏'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onclick="openTipModal('${escapeHtml(item.id)}')"
+                    class="px-4 py-1.5 rounded-full text-xs font-medium bg-goldSoft hover:bg-gold/20 text-ink border border-goldBorder transition-colors"
+                  >
+                    打赏创作者
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 媒体播放器 / 长文正文 / 器物购买卡片 -->
+            ${mediaOrBodyBlock}
+
+            <!-- 策展导读摘要 -->
+            <div class="rounded-xl bg-warmSurface/70 border border-hairline p-4 sm:p-5 space-y-1.5">
+              <div class="text-xs font-semibold uppercase tracking-wider text-gold">策展导读与商业视角</div>
+              <p class="text-xs sm:text-sm text-ink/90 leading-relaxed">${escapeHtml(item.summary || item.subtitle)}</p>
+            </div>
+
+            <!-- 评论互动区 -->
+            <div class="space-y-4 pt-2">
+              <h4 class="font-editorial text-lg font-semibold text-ink">圈层讨论（${(item.comments || []).length}）</h4>
+
+              <form onsubmit="handleAddComment(event, '${escapeHtml(item.id)}')" class="flex flex-col sm:flex-row gap-2.5">
+                <input
+                  id="commentInput"
+                  type="text"
+                  required
+                  maxlength="300"
+                  placeholder="写下您的商业观察、审美共鸣或提问..."
+                  class="flex-1 px-4 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink"
+                />
+                <button
+                  type="submit"
+                  class="px-5 py-2.5 rounded-xl bg-ink hover:bg-ink/90 text-ivoryPure text-sm font-medium shrink-0 transition-colors"
+                >
+                  发布评论
+                </button>
+              </form>
+
+              <div class="space-y-2.5">
+                ${commentsHtml}
+              </div>
+            </div>
+          </div>
+        </div>
+      `, 'max-w-4xl');
+    }
+
+    function selectVideoChapter(itemId, idx) {
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item || !item.chapters || !item.chapters[idx]) return;
+      const ch = item.chapters[idx];
+      const titleEl = document.getElementById('activeChapterTitle');
+      if (titleEl) {
+        titleEl.textContent = `[${ch.time}] ${ch.title}`;
+      }
+      showToast(`已定位至章节：${ch.title}（${ch.time}）`, 'info');
+    }
+
+    function toggleLikeItem(itemId) {
+      const user = requireLoggedInUser('点赞内容');
+      if (!user) return;
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      user.likedIds = user.likedIds || [];
+      const exists = user.likedIds.includes(itemId);
+      if (exists) {
+        user.likedIds = user.likedIds.filter(id => id !== itemId);
+        item.likes = Math.max(0, (item.likes || 0) - 1);
+        showToast('已取消点赞', 'info');
+      } else {
+        user.likedIds.push(itemId);
+        item.likes = (item.likes || 0) + 1;
+        showToast('已点赞，感谢您的审美认同', 'success');
+      }
+      saveAppState(appState, true);
+      if (uiState.activeItemId === itemId) renderItemDetailModal(item);
+      renderFeed();
+    }
+
+    function toggleBookmark(itemId) {
+      const user = requireLoggedInUser('收藏内容');
+      if (!user) return;
+      user.savedIds = user.savedIds || [];
+      const exists = user.savedIds.includes(itemId);
+      if (exists) {
+        user.savedIds = user.savedIds.filter(id => id !== itemId);
+        showToast('已从个人收藏移除', 'info');
+      } else {
+        user.savedIds.push(itemId);
+        showToast('已收藏至个人档案，支持跨端同步', 'success');
+      }
+      saveAppState(appState, true);
+      renderFeed();
+      if (uiState.activeItemId === itemId) {
+        const item = appState.items.find(i => i.id === itemId);
+        if (item) renderItemDetailModal(item);
+      }
+    }
+
+    function toggleFollowCreator(creatorId) {
+      const user = requireLoggedInUser('关注创作者');
+      if (!user) return;
+      user.followedCreators = user.followedCreators || [];
+      const exists = user.followedCreators.includes(creatorId);
+      if (exists) {
+        user.followedCreators = user.followedCreators.filter(id => id !== creatorId);
+        showToast('已取消关注该创作者', 'info');
+      } else {
+        user.followedCreators.push(creatorId);
+        showToast('已关注创作者，新片与长文将优先提醒', 'success');
+      }
+      saveAppState(appState, true);
+      if (uiState.activeItemId) {
+        const item = appState.items.find(i => i.id === uiState.activeItemId);
+        if (item) renderItemDetailModal(item);
+      }
+    }
+
+    function handleAddComment(e, itemId) {
+      e.preventDefault();
+      if (uiState.isSubmitting) return;
+      const user = requireLoggedInUser('发表评论');
+      if (!user) return;
+
+      const input = document.getElementById('commentInput');
+      const text = input ? input.value.trim() : '';
+      if (!text) return;
+
+      uiState.isSubmitting = true;
+      const item = appState.items.find(i => i.id === itemId);
+      if (item) {
+        item.comments = item.comments || [];
+        item.comments.unshift({
+          id: 'c-' + Date.now(),
+          author: user.name,
+          role: user.roleLabel ? user.roleLabel.split('·')[0].trim() : '圈层成员',
+          time: '刚刚',
+          text
+        });
+        saveAppState(appState, true);
+        renderItemDetailModal(item);
+        showToast('评论已发布', 'success');
+      }
+      uiState.isSubmitting = false;
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 9. 商业变现与交易闭环：打赏、会员订阅、单篇解锁、商品购买与收银台
+     * -----------------------------------------------------------------------
+     */
+    function openTipModal(itemId) {
+      const item = appState.items.find(i => i.id === itemId);
+      if (!item) return;
+      openCheckoutModal({
+        orderType: 'tip',
+        itemId: item.id,
+        title: `打赏创作者 · ${item.authorName}（《${item.title}》）`,
+        amount: 38,
+        allowCustomAmount: true,
+        creatorId: item.authorId,
+        creatorName: item.authorName
+      });
+    }
+
+    function openMembershipModal() {
+      const user = getCurrentUser();
+      const currentTier = (user && isUserMembershipActive(user)) ? user.membership.tierName : '尚未开通臻享会员';
+
+      const cardsHtml = COMMERCIAL_CONFIG.membershipPlans.map(plan => `
+        <div class="rounded-2xl bg-ivoryPure border ${plan.id === 'plan-yearly' ? 'border-gold ring-1 ring-gold/30' : 'border-hairline'} p-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-medium text-gold">${escapeHtml(plan.badge)}</span>
+              ${plan.id === 'plan-yearly' ? `<span class="px-2 py-0.5 rounded-full bg-goldSoft text-[10px] font-medium text-ink">主推方案</span>` : ''}
+            </div>
+            <h4 class="font-editorial text-lg font-semibold text-ink">${escapeHtml(plan.name)}</h4>
+            <div class="flex items-baseline gap-2">
+              <span class="font-editorial text-2xl font-semibold text-ink">${formatCurrency(plan.price)}</span>
+              ${plan.originalPrice ? `<span class="text-xs line-through text-slateLight">${formatCurrency(plan.originalPrice)}</span>` : ''}
+            </div>
+            <p class="text-xs text-slateMuted leading-relaxed">${escapeHtml(plan.desc)}</p>
+            <ul class="space-y-1.5 pt-2 border-t border-hairline text-xs text-ink/90">
+              ${plan.perks.map(p => `<li class="flex items-center gap-1.5"><span class="text-gold">✓</span><span>${escapeHtml(p)}</span></li>`).join('')}
+            </ul>
+          </div>
+          <button
+            type="button"
+            onclick="openCheckoutModal({
+              orderType: 'membership',
+              planId: '${escapeHtml(plan.id)}',
+              durationDays: ${Number(plan.durationDays)},
+              title: '${escapeHtml(plan.name)}',
+              amount: ${Number(plan.price)}
+            })"
+            class="w-full py-2.5 rounded-full text-xs sm:text-sm font-medium transition-colors ${
+              plan.id === 'plan-yearly'
+                ? 'bg-ink hover:bg-ink/90 text-ivoryPure'
+                : 'bg-warmSurface hover:bg-warmHover text-ink border border-goldBorder'
+            }"
+          >
+            选择 ${escapeHtml(plan.name)}
+          </button>
+        </div>
+      `).join('');
+
+      openModal(`
+        <div class="max-h-[88vh] overflow-y-auto">
+          <div class="px-6 py-4 border-b border-hairline flex items-center justify-between">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-gold font-medium">ZHENXU MEMBERSHIP</span>
+              <h3 class="font-editorial text-xl font-semibold text-ink">臻叙臻享会员中心</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-warmSurface text-slateMuted hover:text-ink">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="p-6 space-y-6">
+            <div class="rounded-xl bg-warmSurface border border-hairline px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="text-slateMuted">当前账户权益状态：<strong class="text-ink">${escapeHtml(currentTier)}</strong></span>
+              <span class="text-gold">无自动暗扣 · 支持按需开通与开具电子发票</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              ${cardsHtml}
+            </div>
+
+            <div class="text-xs text-slateMuted bg-ivoryPure border border-hairline rounded-xl p-4 leading-relaxed">
+              说明：臻享会员为一次性周期开通模式，到期前不会擅自扣款。若开通后 7 日内未观看会员专属付费内容且未领取实体权益，可申请无忧退款（详见《退款与争议处理说明》）。
+            </div>
+          </div>
+        </div>
+      `, 'max-w-5xl');
+    }
+
+    /**
+     * 统一收银台模态框：支持金额/档位选择、费率/分成规则明细、支付方式、防重复提交与支付凭证
+     */
+    function openCheckoutModal(checkoutSpec) {
+      const user = requireLoggedInUser('完成支付或权益开通');
+      if (!user) return;
+
+      const currentCheckout = {
+        orderType: checkoutSpec.orderType || 'content', // 'membership' | 'content' | 'tip' | 'goods'
+        itemId: checkoutSpec.itemId || null,
+        planId: checkoutSpec.planId || null,
+        durationDays: checkoutSpec.durationDays || 30,
+        title: checkoutSpec.title || '臻叙商业订单',
+        amount: Number(checkoutSpec.amount || 29),
+        allowCustomAmount: Boolean(checkoutSpec.allowCustomAmount),
+        creatorId: checkoutSpec.creatorId || null,
+        creatorName: checkoutSpec.creatorName || null,
+        paymentMethodId: 'wallet'
+      };
+
+      window.__ACTIVE_CHECKOUT__ = currentCheckout;
+      renderCheckoutView(user, currentCheckout);
+    }
+
+    function renderCheckoutView(user, spec) {
+      const amt = Math.max(1, Number(spec.amount || 0));
+      const hasCreatorSplit = spec.orderType === 'tip' || spec.orderType === 'content';
+      const creatorAmt = hasCreatorSplit ? +(amt * COMMERCIAL_CONFIG.revenueSplit.creatorShare).toFixed(2) : 0;
+      const platformAmt = hasCreatorSplit
+        ? +(amt * COMMERCIAL_CONFIG.revenueSplit.platformFeeRate).toFixed(2)
+        : +amt.toFixed(2);
+      const taxAmt = hasCreatorSplit ? +(amt * COMMERCIAL_CONFIG.revenueSplit.taxReserveRate).toFixed(2) : 0;
+
+      const presetTips = [18, 38, 88, 188];
+
+      const paymentOptionsHtml = COMMERCIAL_CONFIG.paymentMethods.map(pm => {
+        const selected = spec.paymentMethodId === pm.id;
+        const isWalletInsufficient = pm.id === 'wallet' && Number(user.walletBalance || 0) < amt;
+        return `
+          <button
+            type="button"
+            onclick="selectCheckoutPaymentMethod('${pm.id}')"
+            class="w-full text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+              selected
+                ? 'bg-goldSoft border-gold ring-1 ring-gold/30'
+                : 'bg-ivoryPure border-hairline hover:bg-warmSurface'
+            }"
+          >
+            <div>
+              <div class="text-sm font-medium text-ink flex items-center gap-2">
+                <span>${escapeHtml(pm.label)}</span>
+                ${pm.id === 'wallet' ? `<span class="text-xs text-gold">（余额 ${formatCurrency(user.walletBalance)}）</span>` : ''}
+              </div>
+              <div class="text-xs text-slateMuted mt-0.5">${escapeHtml(pm.hint)}</div>
+            </div>
+            <div class="text-right shrink-0">
+              ${isWalletInsufficient
+                ? `<span class="text-[11px] text-crimsonFine font-medium">余额不足</span>`
+                : `<span class="w-4 h-4 inline-block rounded-full border ${selected ? 'border-4 border-gold bg-ink' : 'border-slateLight'}"></span>`
+              }
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="max-h-[90vh] overflow-y-auto">
+          <div class="px-6 py-4 border-b border-hairline flex items-center justify-between">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-gold font-medium">SECURE CHECKOUT</span>
+              <h3 class="font-editorial text-xl font-semibold text-ink">臻叙收银台 · 权益与交易确认</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-warmSurface text-slateMuted hover:text-ink">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- 左侧：订单项目、金额与支付方式 -->
+            <div class="lg:col-span-7 space-y-5">
+              <div class="rounded-xl bg-warmSurface/80 border border-hairline p-4 space-y-2">
+                <div class="text-xs text-slateMuted">交易项目</div>
+                <div class="font-editorial text-base font-semibold text-ink">${escapeHtml(spec.title)}</div>
+                <div class="text-xs text-slateMuted">支付账户：${escapeHtml(user.name)}（${escapeHtml(user.email)}）</div>
+              </div>
+
+              ${spec.allowCustomAmount ? `
+                <div class="space-y-2.5">
+                  <label class="block text-xs font-medium text-ink">选择或输入打赏金额（元）</label>
+                  <div class="flex flex-wrap gap-2">
+                    ${presetTips.map(v => `
+                      <button
+                        type="button"
+                        onclick="updateCheckoutAmount(${v})"
+                        class="px-4 py-2 rounded-full text-xs font-medium border transition-colors ${
+                          amt === v ? 'bg-ink text-ivoryPure border-ink' : 'bg-ivoryPure text-ink border-hairline hover:bg-warmSurface'
+                        }"
+                      >
+                        ${formatCurrency(v)}
+                      </button>
+                    `).join('')}
+                  </div>
+                  <div class="pt-1">
+                    <input
+                      type="number"
+                      min="1"
+                      max="50000"
+                      step="1"
+                      value="${amt}"
+                      oninput="updateCheckoutAmount(this.value)"
+                      class="w-full sm:w-48 px-3.5 py-2 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink"
+                    />
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="space-y-2.5">
+                <div class="text-xs font-medium text-ink">选择支付方式</div>
+                <div class="space-y-2">
+                  ${paymentOptionsHtml}
+                </div>
+              </div>
+            </div>
+
+            <!-- 右侧：结算规则说明与确认按钮 -->
+            <div class="lg:col-span-5 flex flex-col justify-between rounded-2xl bg-ivoryPure border border-goldBorder p-5 space-y-5">
+              <div class="space-y-3">
+                <div class="text-xs font-semibold uppercase tracking-wider text-gold">结算与资金规则</div>
+                <div class="flex justify-between text-xs text-slateMuted">
+                  <span>应付总额</span>
+                  <span class="font-editorial text-lg font-semibold text-ink">${formatCurrency(amt)}</span>
+                </div>
+
+                ${hasCreatorSplit ? `
+                  <div class="pt-2 border-t border-hairline space-y-1.5 text-xs text-slateMuted">
+                    <div class="flex justify-between">
+                      <span>创作者分成（85%）</span>
+                      <span class="text-ink font-medium">${formatCurrency(creatorAmt)}</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>平台技术与托管服务费（10%）</span>
+                      <span>${formatCurrency(platformAmt)}</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>税费与合规代扣预留（5%）</span>
+                      <span>${formatCurrency(taxAmt)}</span>
+                    </div>
+                  </div>
+                ` : `
+                  <div class="pt-2 border-t border-hairline space-y-1.5 text-xs text-slateMuted">
+                    <div class="flex justify-between">
+                      <span>服务/商品类型</span>
+                      <span class="text-ink">${spec.orderType === 'membership' ? '尊享权益开通' : '限量器物订单'}</span>
+                    </div>
+                    <div class="flex justify-between">
+                      <span>权益/履约时效</span>
+                      <span class="text-emeraldFine font-medium">支付成功后即时生效</span>
+                    </div>
+                  </div>
+                `}
+
+                <div class="pt-3 border-t border-hairline text-[11px] text-slateMuted leading-relaxed space-y-1">
+                  <div>• 本页采用模拟安全支付网关完成本地与云端权益发放，无需输入真实银行卡密码。</div>
+                  <div>• 确认支付即表示您同意 <button type="button" onclick="openLegalModal('refund')" class="underline text-ink">《退款与争议处理说明》</button>。</div>
+                </div>
+              </div>
+
+              <button
+                id="confirmPayBtn"
+                type="button"
+                onclick="executeCheckoutPayment()"
+                class="w-full py-3 rounded-full bg-ink hover:bg-ink/90 text-ivoryPure text-sm font-semibold transition-all"
+              >
+                确认支付 ${formatCurrency(amt)}
+              </button>
+            </div>
+          </div>
+        </div>
+      `, 'max-w-3xl');
+    }
+
+    function updateCheckoutAmount(val) {
+      const user = getCurrentUser();
+      const spec = window.__ACTIVE_CHECKOUT__;
+      if (!user || !spec) return;
+      const num = Number(val);
+      if (Number.isNaN(num) || num <= 0) return;
+      spec.amount = Math.min(50000, Math.round(num * 100) / 100);
+      renderCheckoutView(user, spec);
+    }
+
+    function selectCheckoutPaymentMethod(methodId) {
+      const user = getCurrentUser();
+      const spec = window.__ACTIVE_CHECKOUT__;
+      if (!user || !spec) return;
+      spec.paymentMethodId = methodId;
+      renderCheckoutView(user, spec);
+    }
+
+    /**
+     * 执行支付、权益发放、钱包扣款/创作者分成与订单落库（含防重复提交锁）
+     */
+    function executeCheckoutPayment() {
+      if (uiState.isSubmitting) return;
+      const user = getCurrentUser();
+      const spec = window.__ACTIVE_CHECKOUT__;
+      if (!user || !spec) return;
+
+      const amt = Number(spec.amount || 0);
+      if (amt <= 0) {
+        showToast('请选择有效的支付金额', 'error');
+        return;
+      }
+
+      if (spec.paymentMethodId === 'wallet' && Number(user.walletBalance || 0) < amt) {
+        showToast('臻叙钱包余额不足，请切换其他支付方式或前往个人中心充值', 'error');
+        return;
+      }
+
+      uiState.isSubmitting = true;
+      const payBtn = document.getElementById('confirmPayBtn');
+      if (payBtn) {
+        payBtn.disabled = true;
+        payBtn.textContent = '正在加密处理交易...';
+      }
+
+      setTimeout(() => {
+        try {
+          const pmObj = COMMERCIAL_CONFIG.paymentMethods.find(p => p.id === spec.paymentMethodId) || COMMERCIAL_CONFIG.paymentMethods[0];
+          if (spec.paymentMethodId === 'wallet') {
+            user.walletBalance = Math.max(0, +(Number(user.walletBalance || 0) - amt).toFixed(2));
+          }
+
+          const hasCreatorSplit = spec.orderType === 'tip' || spec.orderType === 'content';
+          const creatorAmt = hasCreatorSplit ? +(amt * COMMERCIAL_CONFIG.revenueSplit.creatorShare).toFixed(2) : 0;
+          const platformAmt = hasCreatorSplit
+            ? +(amt * COMMERCIAL_CONFIG.revenueSplit.platformFeeRate).toFixed(2)
+            : +amt.toFixed(2);
+          const taxAmt = hasCreatorSplit ? +(amt * COMMERCIAL_CONFIG.revenueSplit.taxReserveRate).toFixed(2) : 0;
+
+          let fulfillmentNote = '交易已完成并计入历史账单';
+
+          // 1. 会员权益发放
+          if (spec.orderType === 'membership') {
+            const plan = COMMERCIAL_CONFIG.membershipPlans.find(p => p.id === spec.planId) || COMMERCIAL_CONFIG.membershipPlans[0];
+            const baseDate = isUserMembershipActive(user) && user.membership.expiresAt
+              ? new Date(user.membership.expiresAt)
+              : new Date();
+            baseDate.setDate(baseDate.getDate() + (plan.durationDays || 30));
+            const expStr = baseDate.toISOString().slice(0, 10);
+
+            user.membership = {
+              tier: plan.id,
+              tierName: plan.name,
+              expiresAt: expStr,
+              isActive: true
+            };
+            fulfillmentNote = `已开通「${plan.name}」，有效期至 ${expStr}`;
+          }
+
+          // 2. 单篇/单集解锁与创作者分成
+          if (spec.orderType === 'content') {
+            user.unlockedItemIds = Array.from(new Set([...(user.unlockedItemIds || []), spec.itemId]));
+            if (spec.creatorId && appState.accounts[spec.creatorId]) {
+              appState.accounts[spec.creatorId].creatorEarnings = +(
+                Number(appState.accounts[spec.creatorId].creatorEarnings || 0) + creatorAmt
+              ).toFixed(2);
+            }
+            fulfillmentNote = `已解锁该内容完整权限；创作者分成 ${formatCurrency(creatorAmt)} 已入账`;
+          }
+
+          // 3. 创作者打赏分成
+          if (spec.orderType === 'tip') {
+            if (spec.creatorId && appState.accounts[spec.creatorId]) {
+              appState.accounts[spec.creatorId].creatorEarnings = +(
+                Number(appState.accounts[spec.creatorId].creatorEarnings || 0) + creatorAmt
+              ).toFixed(2);
+            }
+            fulfillmentNote = `感谢您的打赏！创作者净得 ${formatCurrency(creatorAmt)}（85%）`;
+          }
+
+          // 4. 臻选器物扣减库存
+          if (spec.orderType === 'goods' && spec.itemId) {
+            const targetItem = appState.items.find(i => i.id === spec.itemId);
+            if (targetItem && typeof targetItem.stock === 'number' && targetItem.stock > 0) {
+              targetItem.stock -= 1;
+            }
+            fulfillmentNote = '器物订单已确认，将按策展编号顺序安排顺丰保价发货';
+          }
+
+          const orderId = 'ORD-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000);
+          const newOrder = {
+            id: orderId,
+            userId: user.id,
+            userName: user.name,
+            category: spec.orderType,
+            title: spec.title,
+            amount: amt,
+            paymentMethod: pmObj.label,
+            status: 'PAID',
+            statusText: `已支付 · ${fulfillmentNote}`,
+            createdAt: formatNowShort(),
+            breakdown: {
+              creatorShare: creatorAmt,
+              platformFee: platformAmt,
+              taxReserve: taxAmt
+            },
+            note: fulfillmentNote
+          };
+
+          appState.orders.unshift(newOrder);
+          saveAppState(appState, true);
+          renderHeaderAuth();
+          renderFeed();
+
+          // 展示支付成功凭证视图
+          openModal(`
+            <div class="p-6 sm:p-8 text-center space-y-5">
+              <div class="w-12 h-12 rounded-full bg-emeraldFine/15 text-emeraldFine mx-auto flex items-center justify-center text-xl font-semibold">
+                ✓
+              </div>
+              <div class="space-y-1.5">
+                <span class="text-xs uppercase tracking-widest text-gold font-medium">PAYMENT CONFIRMED</span>
+                <h3 class="font-editorial text-2xl font-semibold text-ink">支付成功，权益已生效</h3>
+                <p class="text-xs sm:text-sm text-slateMuted max-w-md mx-auto">${escapeHtml(fulfillmentNote)}</p>
+              </div>
+
+              <div class="rounded-2xl bg-warmSurface border border-hairline p-4 text-left text-xs space-y-2 max-w-md mx-auto">
+                <div class="flex justify-between"><span class="text-slateMuted">订单编号</span><span class="font-mono text-ink">${escapeHtml(newOrder.id)}</span></div>
+                <div class="flex justify-between"><span class="text-slateMuted">交易项目</span><span class="text-ink font-medium text-right max-w-[220px] truncate">${escapeHtml(newOrder.title)}</span></div>
+                <div class="flex justify-between"><span class="text-slateMuted">实付金额</span><span class="text-ink font-semibold">${formatCurrency(newOrder.amount)}</span></div>
+                <div class="flex justify-between"><span class="text-slateMuted">支付方式</span><span class="text-ink">${escapeHtml(newOrder.paymentMethod)}</span></div>
+              </div>
+
+              <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                ${spec.itemId ? `
+                  <button type="button" onclick="openItemDetail('${escapeHtml(spec.itemId)}')" class="px-5 py-2.5 rounded-full bg-ink text-ivoryPure text-xs sm:text-sm font-medium">
+                    返回内容详情
+                  </button>
+                ` : ''}
+                <button type="button" onclick="openProfileModal('orders')" class="px-5 py-2.5 rounded-full bg-goldSoft text-ink border border-goldBorder text-xs sm:text-sm font-medium">
+                  查看订单与账单记录
+                </button>
+                <button type="button" onclick="closeModal()" class="px-4 py-2.5 rounded-full text-slateMuted hover:text-ink text-xs sm:text-sm">
+                  关闭
+                </button>
+              </div>
+            </div>
+          `, 'max-w-xl');
+
+          showToast('交易完成，权益与账单已跨端同步', 'success');
+        } finally {
+          uiState.isSubmitting = false;
+          window.__ACTIVE_CHECKOUT__ = null;
+        }
+      }, 450);
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 10. 发布 / 创作者工作台（含媒体文件大小/格式校验、权限校验与防重提交）
+     * -----------------------------------------------------------------------
+     */
+    function openPublishModal() {
+      const user = requireLoggedInUser('发布深度影像、图文策展或臻选好物');
+      if (!user) return;
+
+      openModal(`
+        <div class="max-h-[90vh] overflow-y-auto">
+          <div class="px-6 py-4 border-b border-hairline flex items-center justify-between">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-gold font-medium">CREATOR &amp; CURATOR STUDIO</span>
+              <h3 class="font-editorial text-xl font-semibold text-ink">发布策展作品 / 臻选好物</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-warmSurface text-slateMuted hover:text-ink">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <form onsubmit="handlePublishSubmit(event)" class="p-6 space-y-5">
+            <div class="rounded-xl bg-warmSurface/80 border border-hairline px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slateMuted">
+              <span>发布身份：<strong class="text-ink">${escapeHtml(user.name)}</strong>（${escapeHtml(user.roleLabel || '认证创作者')}）</span>
+              <span>创作者分成比例：<strong>85%</strong> · 平台服务费 10% · 税费预留 5%</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">作品形态 *</label>
+                <select id="pubType" onchange="togglePublishFields()" class="w-full px-3.5 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink">
+                  <option value="video">深度影像（纪录片 / 访谈 / 空间短片）</option>
+                  <option value="article">图文策展（商业洞察 / 深度长文）</option>
+                  <option value="goods">臻选好物（限量器物 / 出版物 / 周边）</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">主题分类 *</label>
+                <select id="pubCategory" class="w-full px-3.5 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink">
+                  <option value="建筑空间">建筑空间</option>
+                  <option value="商业洞察">商业洞察</option>
+                  <option value="独立影像">独立影像</option>
+                  <option value="器物美学">器物美学</option>
+                  <option value="人物访谈">人物访谈</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1.5">策展标题 *</label>
+              <input
+                id="pubTitle"
+                type="text"
+                required
+                maxlength="90"
+                placeholder="例如：光影与秩序：一座独立书店的十年商业演变"
+                class="w-full px-4 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink"
+              />
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1.5">导语副标题 *</label>
+              <input
+                id="pubSubtitle"
+                type="text"
+                required
+                maxlength="160"
+                placeholder="用一句话概括核心价值、商业洞察或器物亮点..."
+                class="w-full px-4 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink"
+              />
+            </div>
+
+            <!-- 变现与定价设置 -->
+            <div id="pubAccessBox" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">访问与变现模式</label>
+                <select id="pubAccessType" onchange="togglePublishFields()" class="w-full px-3.5 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink">
+                  <option value="free">免费公开（支持创作者打赏）</option>
+                  <option value="member">臻享会员专享（支持单篇/单集解锁）</option>
+                  <option value="paid">付费解锁内容</option>
+                </select>
+              </div>
+
+              <div id="pubPriceWrap" class="hidden">
+                <label class="block text-xs font-medium text-ink mb-1.5">定价（元）</label>
+                <input
+                  id="pubPrice"
+                  type="number"
+                  min="1"
+                  max="9999"
+                  value="29"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink"
+                />
+              </div>
+            </div>
+
+            <!-- 商品专属字段 -->
+            <div id="pubGoodsBox" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">器物售价（元）*</label>
+                <input id="pubGoodsPrice" type="number" min="1" max="99999" value="268" class="w-full px-3.5 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">限量库存（件/套）*</label>
+                <input id="pubGoodsStock" type="number" min="1" max="5000" value="50" class="w-full px-3.5 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink" />
+              </div>
+            </div>
+
+            <!-- 媒体文件校验提示区（真实商用边界：格式与大小限制） -->
+            <div class="rounded-xl bg-ivoryPure border border-goldBorder p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-ink">媒体素材校验（商用边界规范）</span>
+                <span class="text-[11px] text-slateMuted">封面 ≤ 5MB（JPG/PNG/WEBP）· 视频 ≤ 200MB（MP4/MOV/WEBM）</span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block text-slateMuted mb-1">封面图文件（可选，未选则自动生成策展海报）</label>
+                  <input id="pubCoverFile" type="file" accept=".jpg,.jpeg,.png,.webp,image/*" onchange="validateMediaSelection()" class="block w-full text-xs text-slateMuted file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-warmSurface file:text-ink" />
+                </div>
+                <div id="pubVideoFileWrap">
+                  <label class="block text-slateMuted mb-1">正片视频母带文件（≤ 200MB）</label>
+                  <input id="pubVideoFile" type="file" accept=".mp4,.mov,.webm,video/*" onchange="validateMediaSelection()" class="block w-full text-xs text-slateMuted file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:bg-warmSurface file:text-ink" />
+                </div>
+              </div>
+              <div id="mediaValidationMsg" class="text-xs text-emeraldFine">媒体校验就绪：当前未上传超规文件。</div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1.5">正文内容 / 策展说明 *</label>
+              <textarea
+                id="pubBody"
+                rows="4"
+                required
+                placeholder="撰写深度长文段落、纪录片拍摄手记或器物工艺说明..."
+                class="w-full px-4 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink"
+              ></textarea>
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2">
+              <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-full text-sm text-slateMuted hover:text-ink">取消</button>
+              <button
+                id="publishSubmitBtn"
+                type="submit"
+                class="px-6 py-2.5 rounded-full bg-ink hover:bg-ink/90 text-ivoryPure text-sm font-medium transition-colors"
+              >
+                确认发布并同步
+              </button>
+            </div>
+          </form>
+        </div>
+      `, 'max-w-3xl');
+
+      togglePublishFields();
+    }
+
+    function togglePublishFields() {
+      const typeEl = document.getElementById('pubType');
+      const accessEl = document.getElementById('pubAccessType');
+      const priceWrap = document.getElementById('pubPriceWrap');
+      const accessBox = document.getElementById('pubAccessBox');
+      const goodsBox = document.getElementById('pubGoodsBox');
+      const videoFileWrap = document.getElementById('pubVideoFileWrap');
+      if (!typeEl) return;
+
+      const isGoods = typeEl.value === 'goods';
+      const isVideo = typeEl.value === 'video';
+      if (accessBox) accessBox.classList.toggle('hidden', isGoods);
+      if (goodsBox) goodsBox.classList.toggle('hidden', !isGoods);
+      if (videoFileWrap) videoFileWrap.classList.toggle('hidden', !isVideo);
+
+      if (priceWrap && accessEl) {
+        priceWrap.classList.toggle('hidden', isGoods || accessEl.value === 'free');
+      }
+      validateMediaSelection();
+    }
+
+    function validateMediaSelection() {
+      const msgEl = document.getElementById('mediaValidationMsg');
+      if (!msgEl) return true;
+
+      const coverInput = document.getElementById('pubCoverFile');
+      const videoInput = document.getElementById('pubVideoFile');
+      const errors = [];
+      const notes = [];
+
+      if (coverInput && coverInput.files && coverInput.files[0]) {
+        const f = coverInput.files[0];
+        const ext = (f.name.split('.').pop() || '').toLowerCase();
+        const sizeMB = f.size / (1024 * 1024);
+        if (!COMMERCIAL_CONFIG.uploadLimits.imageExtensions.includes(ext)) {
+          errors.push(`封面格式不支持（.${ext}），请使用 JPG / PNG / WEBP`);
+        }
+        if (sizeMB > COMMERCIAL_CONFIG.uploadLimits.imageMaxMB) {
+          errors.push(`封面文件过大（${sizeMB.toFixed(1)}MB），已超过 ${COMMERCIAL_CONFIG.uploadLimits.imageMaxMB}MB 限制`);
+        }
+        if (errors.length === 0) {
+          notes.push(`封面已校验：${f.name}（${sizeMB.toFixed(2)}MB）`);
+        }
+      }
+
+      if (videoInput && videoInput.files && videoInput.files[0] && !videoInput.closest('#pubVideoFileWrap')?.classList.contains('hidden')) {
+        const f = videoInput.files[0];
+        const ext = (f.name.split('.').pop() || '').toLowerCase();
+        const sizeMB = f.size / (1024 * 1024);
+        if (!COMMERCIAL_CONFIG.uploadLimits.videoExtensions.includes(ext)) {
+          errors.push(`视频格式不支持（.${ext}），请使用 MP4 / MOV / WEBM`);
+        }
+        if (sizeMB > COMMERCIAL_CONFIG.uploadLimits.videoMaxMB) {
+          errors.push(`视频文件过大（${sizeMB.toFixed(1)}MB），已超过 ${COMMERCIAL_CONFIG.uploadLimits.videoMaxMB}MB 上限`);
+        }
+        if (errors.length === 0) {
+          notes.push(`视频母带已校验：${f.name}（${sizeMB.toFixed(1)}MB）`);
+        }
+      }
+
+      if (errors.length > 0) {
+        msgEl.className = 'text-xs text-crimsonFine font-medium';
+        msgEl.textContent = '校验未通过：' + errors.join('；');
+        return false;
+      }
+
+      msgEl.className = 'text-xs text-emeraldFine';
+      msgEl.textContent = notes.length > 0 ? notes.join(' · ') : '媒体校验就绪：当前未上传超规文件。';
+      return true;
+    }
+
+    function handlePublishSubmit(e) {
+      e.preventDefault();
+      if (uiState.isSubmitting) return;
+      const user = requireLoggedInUser('发布作品');
+      if (!user) return;
+
+      if (!validateMediaSelection()) {
+        showToast('请先修正媒体文件格式或大小超限问题', 'error');
+        return;
+      }
+
+      const type = document.getElementById('pubType').value;
+      const category = document.getElementById('pubCategory').value;
+      const title = document.getElementById('pubTitle').value.trim();
+      const subtitle = document.getElementById('pubSubtitle').value.trim();
+      const bodyText = document.getElementById('pubBody').value.trim();
+
+      if (!title || !subtitle || !bodyText) {
+        showToast('请完整填写标题、副标题与正文说明', 'error');
+        return;
+      }
+
+      uiState.isSubmitting = true;
+      const btn = document.getElementById('publishSubmitBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '正在发布并同步...';
+      }
+
+      setTimeout(() => {
+        try {
+          let accessType = 'free';
+          let price = 0;
+          let stock = undefined;
+          let memberPrice = undefined;
+
+          if (type === 'goods') {
+            price = Math.max(1, Number(document.getElementById('pubGoodsPrice')?.value || 198));
+            stock = Math.max(1, Number(document.getElementById('pubGoodsStock')?.value || 30));
+            memberPrice = Math.max(1, Math.round(price * 0.85));
+          } else {
+            accessType = document.getElementById('pubAccessType')?.value || 'free';
+            price = accessType === 'free' ? 0 : Math.max(1, Number(document.getElementById('pubPrice')?.value || 29));
+          }
+
+          const newItem = {
+            id: 'item-' + Date.now(),
+            type,
+            category,
+            title,
+            subtitle,
+            authorId: user.id,
+            authorName: user.name,
+            authorTitle: user.roleLabel || '臻叙创作者',
+            authorAvatar: user.avatar,
+            duration: type === 'video' ? '18:40' : type === 'goods' ? `限量 ${stock} 套` : undefined,
+            readTime: type === 'article' ? '8 分钟精读' : undefined,
+            quality: type === 'video' ? '4K · 新发布' : type === 'goods' ? '顺丰保价' : '策展长文',
+            accessType,
+            price,
+            memberPrice,
+            stock,
+            likes: 1,
+            views: 1,
+            createdAt: new Date().toISOString().slice(0, 10),
+            coverGradient: type === 'goods'
+              ? 'from-[#1F2A26] via-[#354942] to-[#161D1A]'
+              : 'from-[#2A251F] via-[#423728] to-[#171512]',
+            coverTag: type === 'video' ? '深度影像' : type === 'goods' ? '臻选好物' : '图文策展',
+            summary: bodyText,
+            fullText: bodyText.split(/\n+/).filter(Boolean),
+            chapters: type === 'video' ? [
+              { time: '00:00', title: '开篇策展与核心观察' },
+              { time: '08:20', title: '深度案例拆解与方法论' }
+            ] : undefined,
+            comments: []
+          };
+
+          appState.items.unshift(newItem);
+          saveAppState(appState, true);
+          renderFeed();
+          closeModal();
+          showToast('作品已成功发布并同步至云端档案', 'success');
+        } finally {
+          uiState.isSubmitting = false;
+        }
+      }, 350);
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 11. 企业定制与商务询盘模态框
+     * -----------------------------------------------------------------------
+     */
+    function openInquiryModal() {
+      const user = getCurrentUser();
+      openModal(`
+        <div class="max-h-[90vh] overflow-y-auto">
+          <div class="px-6 py-4 border-b border-hairline flex items-center justify-between">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-gold font-medium">ENTERPRISE &amp; BESPOKE</span>
+              <h3 class="font-editorial text-xl font-semibold text-ink">品牌纪录片定制与企业询盘</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-warmSurface text-slateMuted hover:text-ink">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <form onsubmit="handleInquirySubmit(event)" class="p-6 space-y-4">
+            <p class="text-xs sm:text-sm text-slateMuted leading-relaxed">
+              面向品牌方、建筑设计机构、文化基金会与高净值圈层活动，提供定制影像拍摄、联合策展专刊与企业批量会员方案。
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">机构 / 品牌名称 *</label>
+                <input id="inqCompany" type="text" required placeholder="例如：观澜设计集团" class="w-full px-3.5 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">联系人与职务 *</label>
+                <input id="inqContact" type="text" required value="${user ? escapeHtml(user.name) : ''}" placeholder="例如：周女士 · 品牌总监" class="w-full px-3.5 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">联系邮箱或电话 *</label>
+                <input id="inqReach" type="text" required value="${user ? escapeHtml(user.email) : ''}" placeholder="name@company.com 或手机号" class="w-full px-3.5 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">合作类型与预算区间</label>
+                <select id="inqBudget" class="w-full px-3.5 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink">
+                  <option value="品牌纪录片定制 · ¥10万-¥30万">品牌纪录片定制 · ¥10万-¥30万</option>
+                  <option value="联合策展与专刊 · ¥5万-¥15万">联合策展与专刊 · ¥5万-¥15万</option>
+                  <option value="企业团队臻享会员 · ¥2万起">企业团队臻享会员 · ¥2万起</option>
+                  <option value="深度影像制作 · ¥30万以上">深度影像制作 · ¥30万以上</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-medium text-ink mb-1.5">项目背景与需求简述 *</label>
+              <textarea id="inqMsg" rows="3" required placeholder="请简述期望拍摄主题、传播节点或定制诉求..." class="w-full px-4 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink"></textarea>
+            </div>
+
+            <div class="rounded-xl bg-warmSurface/70 border border-hairline px-4 py-2.5 text-[11px] text-slateMuted">
+              隐私安全提示：您提交的询盘信息仅用于商务顾问对接与方案沟通，严格遵守《臻叙个人信息与隐私保护政策》，不会向无关第三方泄露。
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-full text-xs sm:text-sm text-slateMuted hover:text-ink">取消</button>
+              <button id="inqSubmitBtn" type="submit" class="px-6 py-2.5 rounded-full bg-ink hover:bg-ink/90 text-ivoryPure text-xs sm:text-sm font-medium">
+                提交企业询盘
+              </button>
+            </div>
+          </form>
+        </div>
+      `, 'max-w-2xl');
+    }
+
+    function handleInquirySubmit(e) {
+      e.preventDefault();
+      if (uiState.isSubmitting) return;
+      uiState.isSubmitting = true;
+      const btn = document.getElementById('inqSubmitBtn');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '正在提交...';
+      }
+
+      setTimeout(() => {
+        try {
+          const company = document.getElementById('inqCompany').value.trim();
+          const contact = document.getElementById('inqContact').value.trim();
+          const reach = document.getElementById('inqReach').value.trim();
+          const budget = document.getElementById('inqBudget').value;
+          const message = document.getElementById('inqMsg').value.trim();
+
+          const record = {
+            id: 'INQ-' + Math.floor(100000 + Math.random() * 900000),
+            company,
+            contact,
+            phoneOrEmail: reach,
+            budget,
+            serviceType: budget.split('·')[0].trim(),
+            message,
+            createdAt: formatNowShort(),
+            status: '已登记 · 顾问将在 1 个工作日内联系'
+          };
+
+          appState.inquiries.unshift(record);
+          saveAppState(appState, true);
+          closeModal();
+          showToast(`询盘单 ${record.id} 已提交，商务顾问将尽快与您联系`, 'success');
+        } finally {
+          uiState.isSubmitting = false;
+        }
+      }, 350);
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 12. 用户体系：登录、注册、找回/重置密码、切换账号与个人中心（含跨端同步）
+     * -----------------------------------------------------------------------
+     */
+    function requireLoggedInUser(actionLabel = '执行该操作') {
+      const user = getCurrentUser();
+      if (user) return user;
+      showToast(`请先登录账号后再${actionLabel}`, 'info');
+      openAuthModal('login');
+      return null;
+    }
+
+    function openAuthModal(mode = 'login') {
+      const isLogin = mode === 'login';
+      const isReset = mode === 'reset';
+
+      openModal(`
+        <div class="p-6 sm:p-8 space-y-5">
+          <div class="flex items-start justify-between gap-4">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-gold font-medium">ACCOUNT &amp; CLOUD SYNC</span>
+              <h3 class="font-editorial text-2xl font-semibold text-ink mt-1">
+                ${isLogin ? '登录臻叙账户' : isReset ? '找回 / 重置账户凭证' : '注册臻叙新账户'}
+              </h3>
+              <p class="text-xs text-slateMuted mt-1">
+                登录后可跨设备同步个人资料、臻享会员权益、钱包余额、收藏与订单记录。
+              </p>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-warmSurface text-slateMuted hover:text-ink">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- 模式切换 Tabs -->
+          <div class="flex items-center gap-2 border-b border-hairline pb-3 text-xs">
+            <button type="button" onclick="openAuthModal('login')" class="px-3.5 py-1.5 rounded-full font-medium ${isLogin ? 'bg-ink text-ivoryPure' : 'bg-warmSurface text-slateMuted hover:text-ink'}">账号登录</button>
+            <button type="button" onclick="openAuthModal('register')" class="px-3.5 py-1.5 rounded-full font-medium ${!isLogin && !isReset ? 'bg-ink text-ivoryPure' : 'bg-warmSurface text-slateMuted hover:text-ink'}">新用户注册</button>
+            <button type="button" onclick="openAuthModal('reset')" class="px-3.5 py-1.5 rounded-full font-medium ${isReset ? 'bg-ink text-ivoryPure' : 'bg-warmSurface text-slateMuted hover:text-ink'}">找回密码</button>
+          </div>
+
+          ${isLogin ? `
+            <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">注册邮箱或演示账号 *</label>
+                <input id="loginEmail" type="text" required value="su.wanqing@atelier-su.cn" class="w-full px-4 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">登录密码（演示环境支持任意非空密码） *</label>
+                <input id="loginPass" type="password" required value="Zhenxu2026" class="w-full px-4 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink" />
+              </div>
+              <div class="text-[11px] text-slateMuted flex items-center justify-between">
+                <span>TLS 加密传输 · 跨端档案自动拉取</span>
+                <button type="button" onclick="openAccountSwitcherModal()" class="text-gold underline">一键切换预设圈层账号</button>
+              </div>
+              <button type="submit" class="w-full py-3 rounded-full bg-ink hover:bg-ink/90 text-ivoryPure text-sm font-medium">
+                立即登录并同步档案
+              </button>
+            </form>
+          ` : isReset ? `
+            <form onsubmit="handleResetSubmit(event)" class="space-y-4">
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">绑定邮箱 *</label>
+                <input id="resetEmail" type="email" required placeholder="输入您注册时使用的邮箱" class="w-full px-4 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">设置新密码 *</label>
+                <input id="resetNewPass" type="password" required minlength="6" placeholder="至少 6 位字符" class="w-full px-4 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-full bg-ink hover:bg-ink/90 text-ivoryPure text-sm font-medium">
+                确认重置密码
+              </button>
+            </form>
+          ` : `
+            <form onsubmit="handleRegisterSubmit(event)" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1.5">姓名 / 策展昵称 *</label>
+                  <input id="regName" type="text" required placeholder="例如：沈清欢" class="w-full px-3.5 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink" />
+                </div>
+                <div>
+                  <label class="block text-xs font-medium text-ink mb-1.5">身份方向</label>
+                  <select id="regRole" class="w-full px-3.5 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink">
+                    <option value="member">审美圈层与商业读者</option>
+                    <option value="creator">独立影像 / 策展创作者</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">电子邮箱 *</label>
+                <input id="regEmail" type="email" required placeholder="name@domain.com" class="w-full px-4 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink" />
+              </div>
+              <div>
+                <label class="block text-xs font-medium text-ink mb-1.5">创建密码（至少 6 位） *</label>
+                <input id="regPass" type="password" required minlength="6" placeholder="设置您的登录密码" class="w-full px-4 py-2.5 rounded-xl bg-ivoryPure border border-hairline focus:border-gold focus:outline-none text-sm text-ink" />
+              </div>
+              <div class="text-[11px] text-slateMuted">
+                注册即代表您同意 <button type="button" onclick="openLegalModal('agreement')" class="underline text-ink">《用户服务协议》</button> 与 <button type="button" onclick="openLegalModal('privacy')" class="underline text-ink">《隐私政策》</button>。新账户赠送 ¥200 体验钱包额度。
+              </div>
+              <button type="submit" class="w-full py-3 rounded-full bg-ink hover:bg-ink/90 text-ivoryPure text-sm font-medium">
+                创建账户并初始化云端档案
+              </button>
+            </form>
+          `}
+        </div>
+      `, 'max-w-lg');
+    }
+
+    function handleLoginSubmit(e) {
+      e.preventDefault();
+      const emailOrHandle = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const matched = Object.values(appState.accounts).find(
+        acc => acc.email.toLowerCase() === emailOrHandle || acc.handle.toLowerCase() === emailOrHandle || acc.name === emailOrHandle
+      );
+
+      if (matched) {
+        appState.currentUserId = matched.id;
+        pullUserCloudSnapshot(matched.id);
+        saveAppState(appState, true);
+        renderHeaderAuth();
+        renderFeed();
+        closeModal();
+        showToast(`欢迎回来，${matched.name} · 已同步跨端档案`, 'success');
+      } else {
+        showToast('未匹配到该邮箱或账号，您可点击“新用户注册”创建或使用“切换账号”体验预设身份', 'error');
+      }
+    }
+
+    function handleResetSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('resetEmail').value.trim().toLowerCase();
+      const found = Object.values(appState.accounts).find(acc => acc.email.toLowerCase() === email);
+      if (found) {
+        showToast(`已为 ${found.name}（${found.email}）重置密码凭证，请使用新密码登录`, 'success');
+        openAuthModal('login');
+      } else {
+        showToast('该邮箱尚未在系统中注册，请先完成注册', 'error');
+      }
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const role = document.getElementById('regRole').value;
+      const email = document.getElementById('regEmail').value.trim();
+
+      const exists = Object.values(appState.accounts).some(acc => acc.email.toLowerCase() === email.toLowerCase());
+      if (exists) {
+        showToast('该邮箱已注册，请直接登录或切换账号', 'error');
+        return;
+      }
+
+      const id = 'user-' + Date.now();
+      const newAcc = {
+        id,
+        name,
+        handle: '@' + name.replace(/\s+/g, '').toLowerCase(),
+        email,
+        role,
+        roleLabel: role === 'creator' ? '独立创作者 · 新晋入驻' : '臻叙圈层成员',
+        avatar: `https://placehold.co/120x120/2A2621/E6DEC8?text=${encodeURIComponent(name.slice(0, 1))}`,
+        bio: '热爱深度影像、空间美学与长期商业价值的臻叙成员。',
+        city: '上海',
+        membership: {
+          tier: 'none',
+          tierName: '普通账户',
+          expiresAt: null,
+          isActive: false
+        },
+        walletBalance: 200.00,
+        creatorEarnings: 0,
+        savedIds: [],
+        likedIds: [],
+        followedCreators: ['user-lin'],
+        historyIds: [],
+        unlockedItemIds: [],
+        updatedAt: new Date().toISOString()
+      };
+
+      appState.accounts[id] = newAcc;
+      appState.currentUserId = id;
+      saveAppState(appState, true);
+      renderHeaderAuth();
+      renderFeed();
+      closeModal();
+      showToast(`注册成功！已为 ${name} 发放 ¥200 体验钱包额度`, 'success');
+    }
+
+    function openAccountSwitcherModal() {
+      const currentId = appState.currentUserId;
+      const listHtml = Object.values(appState.accounts).map(acc => {
+        const isCurrent = acc.id === currentId;
+        const memberOk = isUserMembershipActive(acc);
+        return `
+          <div class="p-4 rounded-2xl bg-ivoryPure border ${isCurrent ? 'border-gold ring-1 ring-gold/30' : 'border-hairline'} flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 min-w-0">
+              <img
+                src="${escapeHtml(acc.avatar)}"
+                onerror="this.src='https://placehold.co/80x80/2A2621/E6DEC8?text=臻'"
+                alt="${escapeHtml(acc.name)}"
+                class="w-11 h-11 rounded-full object-cover border border-goldBorder shrink-0"
+              />
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-medium text-sm text-ink">${escapeHtml(acc.name)}</span>
+                  <span class="text-xs text-slateLight">${escapeHtml(acc.handle)}</span>
+                  ${memberOk ? `<span class="px-2 py-0.5 rounded-full bg-goldSoft text-[10px] font-medium text-gold border border-goldBorder">${escapeHtml(acc.membership.tierName)}</span>` : ''}
+                  ${isCurrent ? `<span class="px-2 py-0.5 rounded-full bg-ink text-[10px] text-ivoryPure">当前使用</span>` : ''}
+                </div>
+                <div class="text-xs text-slateMuted truncate mt-0.5">${escapeHtml(acc.roleLabel)} · 钱包 ${formatCurrency(acc.walletBalance)}</div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onclick="switchToAccount('${escapeHtml(acc.id)}')"
+              class="shrink-0 px-4 py-2 rounded-full text-xs font-medium transition-colors ${
+                isCurrent
+                  ? 'bg-warmSurface text-slateMuted cursor-default'
+                  : 'bg-ink hover:bg-ink/90 text-ivoryPure'
+              }"
+            >
+              ${isCurrent ? '使用中' : '切换并同步档案'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      openModal(`
+        <div class="p-6 sm:p-7 space-y-5 max-h-[88vh] overflow-y-auto">
+          <div class="flex items-center justify-between border-b border-hairline pb-4">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-gold font-medium">ACCOUNT SWITCHER</span>
+              <h3 class="font-editorial text-xl font-semibold text-ink">切换圈层账号与跨端档案</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-warmSurface text-slateMuted hover:text-ink">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="space-y-3">
+            ${listHtml}
+          </div>
+
+          <div class="pt-2 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <button type="button" onclick="openAuthModal('register')" class="text-gold font-medium underline">
+              + 注册全新账户
+            </button>
+            <button type="button" onclick="logoutCurrentAccount()" class="text-crimsonFine hover:underline">
+              退出当前登录
+            </button>
+          </div>
+        </div>
+      `, 'max-w-2xl');
+    }
+
+    function switchToAccount(userId) {
+      if (!appState.accounts[userId]) return;
+      appState.currentUserId = userId;
+      pullUserCloudSnapshot(userId);
+      saveAppState(appState, true);
+      renderHeaderAuth();
+      renderFeed();
+      closeModal();
+      showToast(`已切换至「${appState.accounts[userId].name}」，权益与历史记录已同步`, 'success');
+    }
+
+    function logoutCurrentAccount() {
+      if (appState.currentUserId) {
+        syncUserCloudSnapshot(appState.currentUserId, '退出登录前保存云端快照', appState);
+      }
+      appState.currentUserId = null;
+      localStorage.setItem(COMMERCIAL_CONFIG.storageKeys.appState, JSON.stringify(appState));
+      renderHeaderAuth();
+      renderFeed();
+      closeModal();
+      showToast('已安全退出当前账户，云端档案快照已保留', 'info');
+    }
+
+    /**
+     * 个人中心模态框：支持资料编辑、资产/钱包充值、收藏与足迹、交易订单与跨端云端同步
+     */
+    function openProfileModal(activeTab = 'overview') {
+      const user = requireLoggedInUser('打开个人中心');
+      if (!user) return;
+
+      const userOrders = appState.orders.filter(o => o.userId === user.id);
+      const savedItems = appState.items.filter(i => (user.savedIds || []).includes(i.id));
+      const historyItems = (user.historyIds || [])
+        .map(id => appState.items.find(i => i.id === id))
+        .filter(Boolean);
+      const memberActive = isUserMembershipActive(user);
+
+      const tabs = [
+        { id: 'overview', label: '概览与资料' },
+        { id: 'orders', label: `订单与账单（${userOrders.length}）` },
+        { id: 'saved', label: `收藏与足迹（${savedItems.length}）` },
+        { id: 'sync', label: '跨端同步与资产' }
+      ];
+
+      let tabBody = '';
+
+      if (activeTab === 'overview') {
+        tabBody = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-5 space-y-4">
+              <div class="rounded-2xl bg-warmSurface/80 border border-goldBorder p-5 space-y-3">
+                <div class="flex items-center gap-3.5">
+                  <img src="${escapeHtml(user.avatar)}" onerror="this.src='https://placehold.co/80x80/2A2621/E6DEC8?text=臻'" alt="${escapeHtml(user.name)}" class="w-14 h-14 rounded-full object-cover border border-goldBorder" />
+                  <div>
+                    <div class="font-editorial text-lg font-semibold text-ink">${escapeHtml(user.name)}</div>
+                    <div class="text-xs text-slateMuted">${escapeHtml(user.roleLabel || '圈层成员')}</div>
+                  </div>
+                </div>
+
+                <div class="pt-3 border-t border-hairline space-y-2 text-xs">
+                  <div class="flex justify-between"><span class="text-slateMuted">会员权益</span><span class="font-medium ${memberActive ? 'text-gold' : 'text-ink'}">${memberActive ? `${escapeHtml(user.membership.tierName)}（至 ${escapeHtml(user.membership.expiresAt)}）` : '未开通'}</span></div>
+                  <div class="flex justify-between"><span class="text-slateMuted">臻叙钱包余额</span><span class="font-semibold text-ink">${formatCurrency(user.walletBalance)}</span></div>
+                  <div class="flex justify-between"><span class="text-slateMuted">创作者累计收益</span><span class="font-semibold text-emeraldFine">${formatCurrency(user.creatorEarnings)}</span></div>
+                </div>
+
+                <div class="pt-2 flex gap-2">
+                  <button type="button" onclick="openMembershipModal()" class="flex-1 py-2 rounded-full bg-goldSoft hover:bg-gold/15 text-ink border border-goldBorder text-xs font-medium">
+                    ${memberActive ? '续费 / 升级会员' : '开通臻享会员'}
+                  </button>
+                  <button type="button" onclick="openPublishModal()" class="flex-1 py-2 rounded-full bg-ink text-ivoryPure text-xs font-medium">
+                    发布新作品
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <form onsubmit="handleProfileSave(event)" class="lg:col-span-7 rounded-2xl bg-ivoryPure border border-hairline p-5 space-y-4">
+              <div class="font-editorial text-base font-semibold text-ink">编辑个人档案（自动同步至云端快照）</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slateMuted mb-1">姓名 / 昵称</label>
+                  <input id="profName" type="text" required value="${escapeHtml(user.name)}" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-hairline focus:border-gold focus:outline-none text-sm text-ink" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slateMuted mb-1">所在城市</label>
+                  <input id="profCity" type="text" value="${escapeHtml(user.city || '')}" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-hairline focus:border-gold focus:outline-none text-sm text-ink" />
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slateMuted mb-1">个人简介与审美/商业关注领域</label>
+                <textarea id="profBio" rows="3" class="w-full px-3.5 py-2 rounded-xl bg-ivory border border-hairline focus:border-gold focus:outline-none text-sm text-ink">${escapeHtml(user.bio || '')}</textarea>
+              </div>
+              <div class="flex items-center justify-between pt-1">
+                <button type="button" onclick="openAccountSwitcherModal()" class="text-xs text-slateMuted hover:text-ink underline">切换 / 退出账号</button>
+                <button type="submit" class="px-5 py-2 rounded-full bg-ink text-ivoryPure text-xs sm:text-sm font-medium">保存档案</button>
+              </div>
+            </form>
+          </div>
+        `;
+      } else if (activeTab === 'orders') {
+        tabBody = userOrders.length > 0 ? `
+          <div class="space-y-3">
+            ${userOrders.map(o => `
+              <div class="rounded-2xl bg-ivoryPure border border-hairline p-4 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="font-mono text-xs text-slateMuted">${escapeHtml(o.id)}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emeraldFine/10 text-emeraldFine text-[11px] font-medium">${escapeHtml(o.statusText || '已支付')}</span>
+                  </div>
+                  <span class="font-editorial text-base font-semibold text-ink">${formatCurrency(o.amount)}</span>
+                </div>
+                <div class="text-sm font-medium text-ink">${escapeHtml(o.title)}</div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slateMuted pt-1 border-t border-hairline">
+                  <span>支付方式：${escapeHtml(o.paymentMethod)} · ${escapeHtml(o.createdAt)}</span>
+                  ${o.breakdown && o.breakdown.creatorShare > 0 ? `<span>创作者分成：${formatCurrency(o.breakdown.creatorShare)}（85%）</span>` : `<span>权益与履约凭证已生效</span>`}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        ` : `
+          <div class="rounded-2xl bg-ivoryPure border border-hairline p-8 text-center space-y-2">
+            <div class="font-editorial text-base font-semibold text-ink">暂无交易订单记录</div>
+            <p class="text-xs text-slateMuted">您开通臻享会员、解锁深度内容、打赏创作者或选购臻选器物后，完整凭证将在此留存。</p>
+          </div>
+        `;
+      } else if (activeTab === 'saved') {
+        tabBody = `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="space-y-3">
+              <h4 class="font-editorial text-base font-semibold text-ink">已收藏内容（${savedItems.length}）</h4>
+              ${savedItems.length ? savedItems.map(it => `
+                <div onclick="openItemDetail('${escapeHtml(it.id)}')" class="cursor-pointer p-3.5 rounded-xl bg-ivoryPure border border-hairline hover:border-gold flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="text-sm font-medium text-ink truncate">${escapeHtml(it.title)}</div>
+                    <div class="text-xs text-slateMuted">${escapeHtml(it.category)} · ${escapeHtml(it.authorName)}</div>
+                  </div>
+                  <span class="text-xs text-gold shrink-0">查看 →</span>
+                </div>
+              `).join('') : `<div class="text-xs text-slateMuted p-4 rounded-xl bg-warmSurface/60">尚未收藏任何内容</div>`}
+            </div>
+
+            <div class="space-y-3">
+              <h4 class="font-editorial text-base font-semibold text-ink">最近浏览足迹（${historyItems.length}）</h4>
+              ${historyItems.length ? historyItems.slice(0, 6).map(it => `
+                <div onclick="openItemDetail('${escapeHtml(it.id)}')" class="cursor-pointer p-3.5 rounded-xl bg-ivoryPure border border-hairline hover:border-gold flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="text-sm font-medium text-ink truncate">${escapeHtml(it.title)}</div>
+                    <div class="text-xs text-slateMuted">${escapeHtml(it.category)}</div>
+                  </div>
+                  <span class="text-xs text-slateMuted shrink-0">继续</span>
+                </div>
+              `).join('') : `<div class="text-xs text-slateMuted p-4 rounded-xl bg-warmSurface/60">暂无浏览历史</div>`}
+            </div>
+          </div>
+        `;
+      } else {
+        // 跨端同步与资产
+        const recentLogs = (appState.syncLog || []).slice(0, 6);
+        tabBody = `
+          <div class="space-y-5">
+            <div class="rounded-2xl bg-ivoryPure border border-goldBorder p-5 space-y-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h4 class="font-editorial text-base font-semibold text-ink">跨设备档案快照与钱包充值</h4>
+                  <p class="text-xs text-slateMuted mt-0.5">当前钱包余额：<strong>${formatCurrency(user.walletBalance)}</strong> · 最近同步：${escapeHtml(appState.lastSyncedAt || '')}</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="topUpWallet(500)" class="px-3.5 py-2 rounded-full bg-goldSoft hover:bg-gold/15 text-ink border border-goldBorder text-xs font-medium">
+                    + 钱包充值 ¥500
+                  </button>
+                  <button type="button" onclick="manualCloudSyncAction()" class="px-3.5 py-2 rounded-full bg-ink text-ivoryPure text-xs font-medium">
+                    立即推送云端快照
+                  </button>
+                  <button type="button" onclick="downloadAccountSnapshotJson()" class="px-3.5 py-2 rounded-full bg-warmSurface hover:bg-warmHover text-ink border border-hairline text-xs font-medium">
+                    导出跨端 JSON 档案
+                  </button>
+                </div>
+              </div>
+
+              <div class="pt-3 border-t border-hairline space-y-2">
+                <div class="text-xs font-medium text-slateMuted">近期同步日志</div>
+                ${recentLogs.map(l => `
+                  <div class="flex items-center justify-between text-xs text-slateMuted bg-warmSurface/60 px-3 py-2 rounded-lg">
+                    <span class="text-ink truncate">${escapeHtml(l.event)}</span>
+                    <span class="shrink-0 ml-2 text-[11px]">${escapeHtml(l.device)} · ${escapeHtml(l.time)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      openModal(`
+        <div class="max-h-[90vh] overflow-y-auto">
+          <div class="px-6 py-4 border-b border-hairline flex items-center justify-between">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-gold font-medium">PERSONAL WORKSPACE</span>
+              <h3 class="font-editorial text-xl font-semibold text-ink">个人中心 · ${escapeHtml(user.name)}</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-warmSurface text-slateMuted hover:text-ink">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="px-6 pt-4 border-b border-hairline flex items-center gap-2 overflow-x-auto no-scrollbar">
+            ${tabs.map(t => `
+              <button
+                type="button"
+                onclick="openProfileModal('${t.id}')"
+                class="shrink-0 px-4 py-2 text-xs sm:text-sm font-medium border-b-2 transition-colors ${
+                  activeTab === t.id ? 'border-gold text-ink' : 'border-transparent text-slateMuted hover:text-ink'
+                }"
+              >
+                ${escapeHtml(t.label)}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="p-6">
+            ${tabBody}
+          </div>
+        </div>
+      `, 'max-w-4xl');
+    }
+
+    function handleProfileSave(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+      user.name = document.getElementById('profName').value.trim() || user.name;
+      user.city = document.getElementById('profCity').value.trim();
+      user.bio = document.getElementById('profBio').value.trim();
+      user.avatar = `https://placehold.co/120x120/2A2621/E6DEC8?text=${encodeURIComponent(user.name.slice(0, 1))}`;
+      saveAppState(appState, true);
+      renderHeaderAuth();
+      openProfileModal('overview');
+      showToast('个人资料已保存并同步至云端档案', 'success');
+    }
+
+    function topUpWallet(addAmount) {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.walletBalance = +(Number(user.walletBalance || 0) + Number(addAmount)).toFixed(2);
+      appState.orders.unshift({
+        id: 'ORD-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(1000 + Math.random() * 9000),
+        userId: user.id,
+        userName: user.name,
+        category: 'topup',
+        title: `臻叙钱包充值 ${formatCurrency(addAmount)}`,
+        amount: Number(addAmount),
+        paymentMethod: '安全快捷通道',
+        status: 'PAID',
+        statusText: '已入账 · 可用于会员/内容/器物支付',
+        createdAt: formatNowShort(),
+        breakdown: { creatorShare: 0, platformFee: Number(addAmount), taxReserve: 0 },
+        note: '钱包余额即时增加'
+      });
+      saveAppState(appState, true);
+      openProfileModal('sync');
+      showToast(`已为钱包充值 ${formatCurrency(addAmount)}`, 'success');
+    }
+
+    function manualCloudSyncAction() {
+      const user = getCurrentUser();
+      if (!user) return;
+      syncUserCloudSnapshot(user.id, '用户手动推送跨端云端快照', appState);
+      openProfileModal('sync');
+      showToast('已生成最新跨端云端档案快照', 'success');
+    }
+
+    function downloadAccountSnapshotJson() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const snap = syncUserCloudSnapshot(user.id, '导出跨端 JSON 档案', appState);
+      const blob = new Blob([JSON.stringify(snap, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `zhenxu-snapshot-${user.id}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('已导出跨端 JSON 档案文件', 'success');
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 13. 合规、信任背书与商用架构说明模态框
+     * -----------------------------------------------------------------------
+     */
+    function openLegalModal(section = 'agreement') {
+      const docMap = {
+        agreement: {
+          title: '《臻叙平台用户服务协议》',
+          updated: '生效日期：2026 年 12 月 1 日',
+          content: [
+            '一、服务范围：臻叙（Zhenxu）为 25–40 岁审美与商业圈层提供深度影像点播、策展图文阅读、创作者互动支持、臻选器物购买及品牌定制咨询服务。',
+            '二、账户与跨端同步：用户应妥善保管账户凭证。平台支持多设备状态留存与云端档案快照同步；如发现异常登录，请及时联系 concierge@zhenxu.studio。',
+            '三、行为规范：禁止发布侵犯他人知识产权、违法违规或低质虚假信息；创作者应保证所上传影像、图文与器物信息真实合规。'
+          ]
+        },
+        privacy: {
+          title: '《臻叙个人信息与隐私保护政策》',
+          updated: '生效日期：2026 年 12 月 1 日',
+          content: [
+            '一、信息收集原则：仅在提供账户服务、权益开通、订单履约与企业询盘对接的必要范围内收集最小化信息。',
+            '二、安全与加密：会话与交易链路采用加密传输保护；企业询盘留资仅由授权商务顾问跟进，绝不向无关第三方出售或不当共享。',
+            '三、用户权利：您有权随时查看、更正个人档案，导出个人数据或申请注销账户。'
+          ]
+        },
+        refund: {
+          title: '《付费内容、会员与好物退款/争议处理说明》',
+          updated: '生效日期：2026 年 12 月 1 日',
+          content: [
+            '一、数字内容与会员权益：单篇/单集付费内容与臻享会员为即时生效的数字权益；开通后 7 日内若未实际消耗对应付费权益，可提交客服核实办理退款。',
+            '二、臻选器物与实体年鉴：支持顺丰保价配送。签收后 7 日内如遇运输破损、漏发或工艺瑕疵，请保留开箱视频与编号凭证联系客服，享受免费补发或退货退款。',
+            '三、创作者分成与争议：若交易发生退款，已结算或待结算的创作者分成与平台费率将按原路径透明冲正；争议可由平台客服介入调解。'
+          ]
+        },
+        copyright: {
+          title: '《原创影像、图文与器物版权声明》',
+          updated: '生效日期：2026 年 12 月 1 日',
+          content: [
+            '一、作品权属：臻叙平台上的原创纪录片、策展长文、分镜脚本与联名器物设计受著作权法及商标法保护。',
+            '二、授权边界：用户个人观看、学习与非商用分享应注明出处与作者署名；未经书面授权，任何机构或个人不得抓取、转码商用、二次分发或擅自使用“臻叙 / ZHENXU”品牌标识。'
+          ]
+        }
+      };
+
+      const activeDoc = docMap[section] || docMap.agreement;
+      const navKeys = [
+        { k: 'agreement', label: '用户协议' },
+        { k: 'privacy', label: '隐私政策' },
+        { k: 'refund', label: '退款与争议说明' },
+        { k: 'copyright', label: '版权声明' }
+      ];
+
+      openModal(`
+        <div class="max-h-[88vh] overflow-y-auto">
+          <div class="px-6 py-4 border-b border-hairline flex items-center justify-between">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-gold font-medium">TRUST &amp; COMPLIANCE</span>
+              <h3 class="font-editorial text-xl font-semibold text-ink">${escapeHtml(activeDoc.title)}</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-warmSurface text-slateMuted hover:text-ink">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="px-6 pt-4 border-b border-hairline flex items-center gap-2 overflow-x-auto no-scrollbar">
+            ${navKeys.map(n => `
+              <button type="button" onclick="openLegalModal('${n.k}')" class="shrink-0 px-3.5 py-2 text-xs sm:text-sm font-medium border-b-2 ${section === n.k ? 'border-gold text-ink' : 'border-transparent text-slateMuted hover:text-ink'}">
+                ${escapeHtml(n.label)}
+              </button>
+            `).join('')}
+          </div>
+
+          <div class="p-6 space-y-4">
+            <div class="text-xs text-slateLight">${escapeHtml(activeDoc.updated)}</div>
+            <div class="space-y-3 text-xs sm:text-sm text-ink/90 leading-relaxed">
+              ${activeDoc.content.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
+            </div>
+            <div class="pt-3 border-t border-hairline text-xs text-slateMuted">
+              官方客服与合规联系邮箱：concierge@zhenxu.studio
+            </div>
+          </div>
+        </div>
+      `, 'max-w-3xl');
+    }
+
+    function openArchitectureModal() {
+      openModal(`
+        <div class="max-h-[88vh] overflow-y-auto">
+          <div class="px-6 py-4 border-b border-hairline flex items-center justify-between">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-gold font-medium">ARCHITECTURE &amp; COMMERCIAL READINESS</span>
+              <h3 class="font-editorial text-xl font-semibold text-ink">臻叙 · 可扩展架构与商用落地说明</h3>
+            </div>
+            <button type="button" onclick="closeModal()" class="p-2 rounded-full hover:bg-warmSurface text-slateMuted hover:text-ink">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="p-6 space-y-5 text-xs sm:text-sm text-ink/90 leading-relaxed">
+            <div class="rounded-2xl bg-warmSurface/80 border border-goldBorder p-4 space-y-2">
+              <div class="font-editorial text-base font-semibold text-ink">1. 已闭环的核心商业能力</div>
+              <ul class="list-disc pl-5 space-y-1 text-slateMuted">
+                <li><strong class="text-ink">多路径变现与收银台：</strong>覆盖臻享会员、单篇/单集内容解锁、创作者打赏（85% 分成 / 10% 平台费 / 5% 税费预留配置）、臻选器物购买及企业定制询盘。</li>
+                <li><strong class="text-ink">跨端档案持久化：</strong>本地状态持久化 + 账号级云端档案快照同步/拉取/导出，保留会员有效期、钱包余额、收藏、历史与订单凭证。</li>
+                <li><strong class="text-ink">商用边界与合规模块：</strong>包含媒体文件格式与大小校验、防重复提交锁、加载/空状态、权限拦截以及四项合规声明与客服渠道。</li>
+              </ul>
+            </div>
+
+            <div class="rounded-2xl bg-ivoryPure border border-hairline p-4 space-y-2">
+              <div class="font-editorial text-base font-semibold text-ink">2. 上线商用前需接入的服务端与合规清单</div>
+              <ul class="list-disc pl-5 space-y-1 text-slateMuted">
+                <li><strong class="text-ink">身份认证与关系型数据库：</strong>接入真实短信/邮箱/OAuth 鉴权（JWT/HttpOnly Cookie）与 PostgreSQL/MySQL 事务账本，杜绝客户端金额篡改。</li>
+                <li><strong class="text-ink">支付网关与财税合规：</strong>接入微信支付商户、支付宝、企业对公结算及电子发票服务商，配置异步回调验签与对账定时任务。</li>
+                <li><strong class="text-ink">音视频点播与对象存储：</strong>接入云对象存储（OSS/S3）与转码/CDN（HLS/DASH + 鉴权防盗链），并完成 ICP 备案、网络视听/内容安全审核与隐私合规评估。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      `, 'max-w-3xl');
+    }
+
+    /**
+     * -----------------------------------------------------------------------
+     * 14. 初始化启动
+     * -----------------------------------------------------------------------
+     */
+    (function initZhenxuApp() {
+      renderHeaderAuth();
+      renderFilterControls();
+      renderFeed();
+    })();
+  </script>
+</body>
+</html>
